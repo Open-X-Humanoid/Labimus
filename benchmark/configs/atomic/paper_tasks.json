@@ -1,0 +1,274 @@
+{
+  "101a": {
+    "arguments": {
+      "task": "101_A-open_door_of_3cm_random_balance_with_right_arm.json",
+      "tianyi2_task_name": "101-A-open_balance_door",
+      "atomic_step": "open_balance_door",
+      "hand": "h2",
+      "episode_length_s": 25,
+      "robot_init_position": [
+        "1.446",
+        "1.114",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "language_instruction": "Open the balance door with the right hand.",
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/101a_initial_joints.json",
+      "base_mode": "fixed"
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "101b": {
+    "arguments": {
+      "task": "101_B-put_weighingpan_into_balance_with_right_arm.json",
+      "tianyi2_task_name": "101_B-put_weighingpan_into_balance_with_right_arm",
+      "hand": "h2",
+      "episode_length_s": 10,
+      "robot_init_position": [
+        "1.446",
+        "1.114",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/101b_initial_joints.json",
+      "base_mode": "fixed",
+      "language_instruction": "Place the weighing boat at the center of the balance with the right hand.",
+      "atomic_step": "place_weigh_boat"
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "101d": {
+    "arguments": {
+      "task": "101_D-press_button_on_balance_with_right_arm.json",
+      "tianyi2_task_name": "101_D-press_button_on_balance_with_right_arm",
+      "hand": "h2",
+      "episode_length_s": 25,
+      "robot_init_position": [
+        "1.446",
+        "1.114",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/101d_initial_joints.json",
+      "base_mode": "fixed",
+      "language_instruction": "Press the balance tare button with the right hand.",
+      "atomic_step": "press_tare"
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "103a": {
+    "arguments": {
+      "task": "103-install_funnel.json",
+      "tianyi2_task_name": "103-A-grasp_funnel",
+      "hand": "h2",
+      "episode_length_s": 10,
+      "robot_init_position": [
+        "1.446",
+        "1.114",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/103a_initial_joints.json",
+      "base_mode": "fixed",
+      "language_instruction": "Grasp and lift the funnel with the right hand.",
+      "atomic_step": "grasp_funnel"
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "106a": {
+    "arguments": {
+      "task": "106-pipette_liquid_transfer_task.json",
+      "tianyi2_task_name": "106-pipette_liquid_transfer_task",
+      "hand": "h3",
+      "episode_length_s": 10,
+      "robot_init_position": [
+        "-0.02",
+        "-2.57",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "-90"
+      ],
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/106_collection_initial_joints.json",
+      "base_mode": "fixed",
+      "language_instruction": "Grasp the pipette gun.",
+      "atomic_step": "grasp_pipette"
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "106b": {
+    "arguments": {
+      "task": "106_B-pipette_liquid_transfer_task.json",
+      "tianyi2_task_name": "106_B-pipette_liquid_transfer_task",
+      "hand": "h3",
+      "episode_length_s": 30,
+      "robot_init_position": [
+        "-0.02",
+        "-2.57",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "-90"
+      ],
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/106b_initial_joints.json",
+      "base_mode": "fixed",
+      "language_instruction": "Aspirate liquid from the reagent bottle with the pipette.",
+      "atomic_step": "press_button_aspirate",
+      "held_start_reference_json": "benchmark/configs/atomic/106_b_held_start.json"
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 8,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "106d": {
+    "arguments": {
+      "task": "106_D-pipette_liquid_transfer_task.json",
+      "tianyi2_task_name": "106_D-pipette_liquid_transfer_task",
+      "atomic_step": "place_pipette_back",
+      "hand": "h3",
+      "episode_length_s": 30,
+      "robot_init_position": [
+        "-0.02",
+        "-2.57",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "-90"
+      ],
+      "language_instruction": "Place the held pipette back onto its stand, release it, and withdraw both hands.",
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/106d_initial_joints.json",
+      "base_mode": "fixed",
+      "held_start_reference_json": "benchmark/configs/atomic/106_d_held_start.json"
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 8,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "108a": {
+    "arguments": {
+      "task": "108-pass_flask_with_both_hands.json",
+      "tianyi2_task_name": "108-A-grasp_flask_left",
+      "hand": "h2",
+      "episode_length_s": 10,
+      "robot_init_position": [
+        "-0.02",
+        "-2.57",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "-90"
+      ],
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/108a_initial_joints.json",
+      "base_mode": "fixed",
+      "language_instruction": "Grasp the round-bottom flask with the left hand.",
+      "atomic_step": "grasp_flask_left"
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "109": {
+    "arguments": {
+      "task": "109-start_the_mixer.json",
+      "tianyi2_task_name": "109-start_the_mixer",
+      "hand": "h3",
+      "episode_length_s": 10,
+      "robot_init_position": [
+        "-0.02",
+        "-2.57",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "-90"
+      ],
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/109_initial_joints.json",
+      "base_mode": "fixed",
+      "language_instruction": "Turn the heating stirrer's knob to 300 rpm, then press the start button.",
+      "full_task": true
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  }
+}

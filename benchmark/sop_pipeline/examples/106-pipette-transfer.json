@@ -1,0 +1,10 @@
+{
+  "instruction": "移液：右手抓取移液枪并对准试剂瓶瓶口，伸入液面下吸取定量液体，移动至漏斗上方排液至反应瓶，最后放回支架。",
+  "model": "reference-fixture",
+  "operations": [
+    {"step_id": "step_1", "canonical_action": "grasp_pipette", "source_text": "抓取移液枪并对准试剂瓶瓶口", "prerequisites": []},
+    {"step_id": "step_2", "canonical_action": "aspirate_liquid", "source_text": "伸入液面下吸取定量液体", "prerequisites": ["step_1"]},
+    {"step_id": "step_3", "canonical_action": "dispense_liquid", "source_text": "移动至漏斗上方排液至反应瓶", "prerequisites": ["step_2"]},
+    {"step_id": "step_4", "canonical_action": "place_pipette", "source_text": "放回支架", "prerequisites": ["step_3"]}
+  ]
+}

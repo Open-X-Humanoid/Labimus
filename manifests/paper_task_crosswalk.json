@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "paper": "CVPR 2027 submission and supplementary material",
+    "release_version": "v1.0.0"
+  },
+  "procedures": [
+    {
+      "paper_id": "01",
+      "name": "Balance preparation and taring"
+    },
+    {
+      "paper_id": "02",
+      "name": "Powder scooping and weighing"
+    },
+    {
+      "paper_id": "03",
+      "name": "Funnel installation"
+    },
+    {
+      "paper_id": "04",
+      "name": "Solid transfer"
+    },
+    {
+      "paper_id": "05",
+      "name": "Transport between workstations"
+    },
+    {
+      "paper_id": "06",
+      "name": "Pipetting"
+    },
+    {
+      "paper_id": "07",
+      "name": "Funnel removal"
+    },
+    {
+      "paper_id": "08",
+      "name": "Bimanual handover"
+    },
+    {
+      "paper_id": "09",
+      "name": "Stirrer setup"
+    },
+    {
+      "paper_id": "10",
+      "name": "Lab bench cleanup"
+    }
+  ],
+  "atomic_tasks": [
+    {
+      "paper_id": "A01",
+      "name": "Balance-door opening"
+    },
+    {
+      "paper_id": "A02",
+      "name": "Tare-button interaction"
+    },
+    {
+      "paper_id": "A03",
+      "name": "Stirrer setup"
+    },
+    {
+      "paper_id": "A04",
+      "name": "Flask grasping"
+    },
+    {
+      "paper_id": "A05",
+      "name": "Funnel grasping"
+    },
+    {
+      "paper_id": "A06",
+      "name": "Pipette grasping"
+    },
+    {
+      "paper_id": "A07",
+      "name": "Boat grasping and placement"
+    },
+    {
+      "paper_id": "A08",
+      "name": "Pipette return"
+    },
+    {
+      "paper_id": "A09",
+      "name": "Preheld-pipette aspiration"
+    }
+  ],
+  "continuous_workflows": [
+    "01",
+    "06",
+    "08"
+  ],
+  "metrics": {
+    "atomic": [
+      "success_rate",
+      "precision_pass_rate",
+      "conditional_precision_pass_rate"
+    ],
+    "continuous": [
+      "terminal_success_rate",
+      "weighted_stage_progress",
+      "checkpoint_passes"
+    ]
+  }
+}

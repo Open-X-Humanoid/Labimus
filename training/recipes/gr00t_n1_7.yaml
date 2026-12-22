@@ -1,0 +1,29 @@
+# Portable paper recipe for GR00T N1.7 (CVPR 2027); supply licensed upstream weights and dataset locally.
+model: gr00t_n1_7
+base_model: GR00T-N1.7-3B
+profile: formal
+tuning_mode: action_head
+precision: native_bf16
+control_hz: 30
+demonstrations_per_task: 100
+observation: [camera_top, camera_wrist_left, camera_wrist_right, joint_positions, gripper_state]
+action: absolute_joint_positions
+embodiment_dof:
+  h2_revo2: 26
+  h3_revo3: 56
+image_color_channel:
+  default: rgb
+  stirrer_109: legacy_bgr
+training:
+  steps: 10000
+  batch_size: 16
+  gradient_accumulation: 4
+  seed: 1
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-5
+  warmup_ratio: 0.05
+  gradient_clip: 1.0
+  save_steps: 2000
+  log_steps: 100
+dataset_root: ${LABIMUS_DATA_ROOT}
+checkpoint_root: ${LABIMUS_CKPT_ROOT}

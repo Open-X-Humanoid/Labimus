@@ -1,0 +1,95 @@
+[task]
+id = "101"
+name = "open-door-of-balance-with-right-arm"
+description = "Open the balance door, place the weighing boat at the balance's center, close the door, tare the balance, and reopen the door."
+scene_catalog = "../../assets/usds/scenes_of_data_collection/101-electronic_balance_tare_task.json"
+scene_feature = "rigid"
+# default_subtasks 动作链:
+#   A = 天平开门(单臂,滑轨平移拉开防风罩)
+#   B = 抓取&放置(单臂,将称量舟放入天平中心)
+#   C = 天平关门(单臂,滑轨平移闭合防风罩)
+#   D = 天平去皮(单臂,单指点按Tare/Zero按键)
+#   E = 天平开门(单臂,滑轨平移拉开防风罩)
+default_subtasks = ["A", "B", "C", "D", "E"]
+
+[xr_camera]
+position = [0.2, 0.0, 0.0]
+orientation_wxyz = [0.59623, 0.38015, -0.38015, -0.59623]
+near_plane = 0.03
+
+# 每个子任务锁哪条手臂(锁住那侧连灵巧手一起冻在子任务起始位姿;只作用于发给仿真、
+# 录进数据集的命令,不影响主动臂手感——见 benchmark/teleop/arm_lock.py)。
+# 101 全程右臂单臂作业(开门→放称量舟→关门→去皮→再开门),左臂不参与,全部锁左。
+[subtask_arm_lock]
+A = "left"
+B = "left"
+C = "left"
+D = "left"
+E = "left"
+
+[physics]
+backend = "physx"
+
+[robots.tienkung3]
+enabled = true
+
+[robots.tienkung3.spawn]
+position = [-1.83, 0.0, 0.968]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tienkung3.initial_state]
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.2137444, 0.261799, 0.3398036, -2.5629502, 1.8260282, 0.1192234, 1.4939483]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.2137444, 0.261799, 0.3398036, -2.5629502, 1.8260282, 0.1192234, 1.4939483, 0.0]
+
+[robots.tienkung3.lower_body]
+command_source = "navigation"
+
+[robots.tienkung3.navigation]
+target = [-1.83, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+position_tolerance = 0.12
+occupancy_yaml = "../../assets/occupancy_map/task3.yaml"
+
+[robots.tienkung3.runtime]
+debug_tiansuo_action = true
+
+[robots.tianyi2]
+enabled = true
+
+[robots.tianyi2.spawn]
+# position = [-0.83, 0.0, 0.0]
+position = [1.446, 1.114, 0]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tianyi2.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整因为这个缓存bug从未真正在真机上
+# 生效过。清空缓存后应用户要求改回这个已被真机验证过的最初姿态——101本身的
+# 缓存文件已被删除且找不回，这里沿用的是104/107/108/109缓存文件/回收站副本
+# 里直接读到的同一个共用值(单臂任务设计上从最早提交起就共用同一个right_arm，
+# 按此推断)。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]
+
+[robots.tianyi2_revo3]
+enabled = true
+
+[robots.tianyi2_revo3.spawn]
+# position = [-0.83, 0.0, 0.0]
+position = [1.446, 1.114, 0]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tianyi2_revo3.initial_state]
+# 右臂/同构臂初值置零（仿真 right_arm 与天梭 tiansuo_robot_pos 右臂 7 轴一致）。
+# 若场景旁已有 *.tianyi2_revo3.subtasks.json，其中 start.robot 会覆盖这里的值，
+# 改完初值后需删掉该缓存再采，否则 TeleController 仍会用旧姿态做主从同步。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]

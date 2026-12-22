@@ -1,0 +1,115 @@
+# Task 106: current blue_pipette asset, right-hand acquisition, aspiration,
+# dispensing and released placement. Scene/body/joint wiring is in eval_tasks.py.
+# The nozzle is E_body_3 plus its rotated body-local tip offset; it is not a
+# separate E_spout_179 rigid body in this asset.
+#
+# Aspiration: observe a depressed button and >= .1 mm rebound in the bottle.
+# It can enter the bottle already depressed, as in collection's aspiration clock.
+# Dispensing: observe release above the press threshold (>= -2.9 mm) and then a new press inside the funnel.
+# Leaving the zone or resetting discards incomplete events. Pressing to -3 mm
+# matches the collection animation trigger (including the boundary).
+# Bottle XY is contracted by 12.4 mm per side: body width ~68 mm ->
+# mouth inner width ~43.2 mm. Measured brown_bottle_body rim radii:
+# inner 21.6 mm, outer 22.6 mm (USD top-ring vertices). This remains an
+# axis-aligned square approximation, not a circular aperture test. The logo
+# can add ~0.10 mm to the whole-asset Y extent; no new lateral padding.
+# Bottle/funnel Z still extends only 3 cm upward, with no lower padding.
+# Funnel XY is unchanged. Applies to both reach and aspiration-event zones.
+# This checks the operation, not transferred liquid volume (not simulated).
+#
+# Placement requires target containment and both hands withdrawn by 2 cm
+# continuously for .5 seconds, without linear or angular speed gates.
+# Existing target tolerances are retained pending physical B/C/D replay with
+# matching boundary snapshots; this protocol is not yet fully replay-accepted.
+# Weights and sequential SOP ordering remain unchanged.
+[protocol]
+task_name = "pipette_liquid_transfer_task"
+experiment_type = "liquid_transfer"
+description = "Grasp the pipette gun, aspirate a metered dose from the reagent bottle, dispense it into the flask through the funnel, then place the pipette back on its stand."
+
+[protocol.ordering]
+required_sequence = [
+    "grasp_pipette",
+    "pipette_at_bottle",
+    "press_button_aspirate",
+    "pipette_at_funnel",
+    "press_button_dispense",
+    "place_pipette_back",
+]
+
+[[protocol.steps]]
+name = "grasp_pipette"
+stage = "transfer"
+weight = 0.10
+check_method = "grasped_lifted"
+lift_height = 0.02
+hold_seconds = 0.5
+action_type = "grasp"
+object_id = "pipette_gun"
+
+[[protocol.steps]]
+name = "pipette_at_bottle"
+stage = "transfer"
+weight = 0.20
+check_method = "point_in_container"
+action_type = "reach"
+object_id = "pipette_gun"
+check_prim = "Pipette_gun_blue_13"
+target_prim = "Bottle_brown_body_7"
+inside_tolerance = [-0.0124, -0.0124, 0.0, -0.0124, -0.0124, 0.03]
+preconditions = ["grasp_pipette"]
+
+[[protocol.steps]]
+name = "press_button_aspirate"
+stage = "transfer"
+weight = 0.20
+check_method = "pipette_operation"
+action_type = "aspirate"
+rebound_distance = 0.0015 # Success requires at least 1.5 mm rebound.
+object_id = "pipette_gun_plunger"
+check_prim = "PrismaticJoint_manual_single_channel_adjustable_pipette_down02"
+threshold = -0.003
+threshold_high = -0.0029
+inside_tolerance = [-0.0124, -0.0124, 0.0, -0.0124, -0.0124, 0.03]
+comparison = "below"
+preconditions = ["pipette_at_bottle"]
+
+[[protocol.steps]]
+name = "pipette_at_funnel"
+stage = "transfer"
+weight = 0.20
+check_method = "point_in_container"
+action_type = "reach"
+object_id = "pipette_gun"
+check_prim = "Pipette_gun_blue_13"
+target_prim = "funnel_mouth"
+inside_tolerance = [0.0, 0.0, 0.0, 0.0, 0.0, 0.15]
+preconditions = ["press_button_aspirate"]
+
+[[protocol.steps]]
+name = "press_button_dispense"
+stage = "transfer"
+weight = 0.20
+check_method = "pipette_operation"
+action_type = "dispense"
+object_id = "pipette_gun_plunger"
+check_prim = "PrismaticJoint_manual_single_channel_adjustable_pipette_down02"
+threshold = -0.003
+threshold_high = -0.0029
+inside_tolerance = [0.0, 0.0, 0.0, 0.0, 0.0, 0.15]
+comparison = "below"
+preconditions = ["pipette_at_funnel"]
+
+[[protocol.steps]]
+name = "place_pipette_back"
+stage = "transfer"
+weight = 0.10
+check_method = "placed"
+hold_seconds = 0.5
+release_clearance = 0.02
+action_type = "place"
+object_id = "pipette_gun"
+check_prim = "Pipette_gun_blue_13"
+target_prim = "Pipette_base_9"
+inside_tolerance = [0.02, 0.02, 0.02, 0.02, 0.02, 0.20]
+preconditions = ["press_button_dispense"]

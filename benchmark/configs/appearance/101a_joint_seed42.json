@@ -1,0 +1,25 @@
+{
+  "appearance_condition": "joint",
+  "appearance_seed": 28100041,
+  "lighting": {
+    "delta_y": -47.04990045152843,
+    "delta_z": -39.19787847259751,
+    "factor": 0.7802563788125167,
+    "kelvin": 3896.6693424869545
+  },
+  "material": {
+    "catalog_sha256": "41c22ce20d87d5e4b99c74fb9125d49d6fb89f508cee49aa3d6eb3d9ec17abcd",
+    "hood_faces_sha256": "f72a2f0734d735f8ce2388264c13710112dc51d70b298bc0bec4ca7f6a40eafc",
+    "profile": "lab_v1",
+    "seed": 28100041,
+    "shader_sha256": "19da52f7455965565564253fa4cca5b6f4e18634140700323309cec5a9e6972c",
+    "table_id": "steel_brushed",
+    "table_index": 9,
+    "wall_id": "wall_white",
+    "wall_index": 0,
+    "workspace": "operation"
+  },
+  "reference_sha256": "2c2fc3c8f4a2018bbb0e289922d9c385f6b5622b27020eb5c7182dce09f67901",
+  "scene_id": "b101086",
+  "seed": 42
+}

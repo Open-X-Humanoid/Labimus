@@ -1,0 +1,21 @@
+{
+  "scope_version": "user-confirmed-20261104",
+  "atomic": [
+    {"id": "101-A", "description": "新版开门", "evaluation_task": "101_A-open_door_of_balance_with_right_arm", "collection_task": "101", "duration_s": 25},
+    {"id": "101-D", "description": "天平按按钮", "evaluation_task": "101_D-press_button_on_balance_with_right_arm", "collection_task": "101", "duration_s": 25},
+    {"id": "109", "description": "调速并启动", "evaluation_task": "109-start_the_mixer", "collection_task": "109", "duration_s": 10},
+    {"id": "108-A", "description": "左手抓瓶", "evaluation_task": "108-A-grasp_flask_left", "collection_task": "108", "duration_s": 10},
+    {"id": "103-A", "description": "抓漏斗", "evaluation_task": "103-A-grasp_funnel", "collection_task": "103", "duration_s": 10},
+    {"id": "106-A", "description": "抓移液枪", "collection_task": "106", "duration_s": 10, "requires": "deployed standalone protocol and initial-state recipe"},
+    {"id": "101-B", "description": "抓取并放置称量舟", "evaluation_task": "101_B-put_weighingpan_into_balance_with_right_arm", "collection_task": "101", "duration_s": 10},
+    {"id": "106-D", "description": "移液枪归架", "collection_task": "106", "duration_s": 30, "requires": "deployed held-pipette reset adapter and standalone protocol"},
+    {"id": "106-B", "description": "吸液", "collection_task": "106", "duration_s": 30, "requires": "deployed held-pipette reset adapter and standalone protocol"}
+  ],
+  "workflow": [
+    {"id": "101", "stages": "ABCDE", "duration_s": 60, "evaluation_task": "101-electronic_balance_tare_task"},
+    {"id": "106", "stages": "ABCD", "duration_s": 60, "evaluation_task": "106-pipette_liquid_transfer_task"},
+    {"id": "108", "stages": "ABC", "duration_s": 60, "evaluation_task": "108-pass_flask_with_both_hands", "requires": "deployed ABC scorer; local legacy protocol is not equivalent"}
+  ],
+  "precision": ["101-B", "109"],
+  "note": "Scope inventory, not a certificate that local configs match current test machines. Export the actual reviewed recipe on the intended runtime. Do not derive held-tool initial states by truncating a workflow."
+}

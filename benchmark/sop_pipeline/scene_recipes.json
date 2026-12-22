@@ -1,0 +1,87 @@
+{
+  "_comment": "Approach A: 每种实验类型对应固定的 lab 场景 + 物体列表。位置/朝向从 lab USD 中提取。",
+  "solid_weighing": {
+    "base_scene": "lab_102",
+    "usd_dir": "usds/envs/Collected_lab_102_0",
+    "description": "固体称量：开门式天平 + 称量舟",
+    "objects": [
+      {
+        "prim_name": "Electronic_balance_open_1",
+        "prim_path": "/generated_scene/grabable_items/Electronic_balance_open_1",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/electronic_balance_open_001_T1/electronic_balance_open_001_T1.usd",
+        "pos": [-0.2288, -0.0846, 0.808],
+        "orient": [0.0, 0.0, 0.7372773289680481, -0.6755902171134949]
+      },
+      {
+        "prim_name": "Weighingpan_2",
+        "prim_path": "/generated_scene/grabable_items/Weighingpan_2",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/weighingpan_001_T1/weighingpan_001_T1.usd",
+        "pos": [-0.2519, -0.3773, 0.808],
+        "orient": [8.651883086595623e-06, -5.051282216863148e-06, 0.7547094270208722, 0.6560592051525962]
+      },
+      {
+        "prim_name": "beaker250ml_3",
+        "prim_path": "/generated_scene/grabable_items/beaker250ml_3",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/beaker250ml/model_beaker250ml_0.usd",
+        "pos": [0.0756, 0.2448, 0.8085],
+        "orient": [0.0, 0.0, 0.6087016463279724, 0.7933992147445679]
+      },
+      {
+        "prim_name": "bottle_in_lab_4",
+        "prim_path": "/generated_scene/grabable_items/bottle_in_lab_4",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/Bottle3/model_Bottle3_69323.usd",
+        "pos": [-0.1239, 0.2609, 0.808],
+        "orient": [0.0, 0.0, -0.47236737608909607, 0.881401777267456]
+      },
+      {
+        "prim_name": "erlenmeyer150ml_5",
+        "prim_path": "/generated_scene/grabable_items/erlenmeyer150ml_5",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/erlenmeyer150ml/model_erlenmeyer150ml_0.usd",
+        "pos": [0.1162, 0.3928, 0.808],
+        "orient": [0.0, 0.0, 0.9223470687866211, 0.38636237382888794]
+      }
+    ]
+  },
+  "solid_weighing_closed": {
+    "base_scene": "lab_101",
+    "usd_dir": "usds/envs/Collected_lab_101_0",
+    "description": "固体称量：闭合式天平 + 称量舟",
+    "objects": [
+      {
+        "prim_name": "Electronic_balance_1",
+        "prim_path": "/generated_scene/grabable_items/Electronic_balance_1",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/electronic_balance_001_T1/electronic_balance_001_T1.usd",
+        "pos": [-0.2582, -0.1356, 0.808],
+        "orient": [0.0, 0.0, -0.6946583704589973, 0.7193398003386512]
+      },
+      {
+        "prim_name": "Weighingpan_2",
+        "prim_path": "/generated_scene/grabable_items/Weighingpan_2",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/weighingpan_001_T1/weighingpan_001_T1.usd",
+        "pos": [-0.239, -0.3307, 0.808],
+        "orient": [0.0, 0.0, 0.7193398003386511, 0.6946583704589973]
+      },
+      {
+        "prim_name": "beaker250ml_3",
+        "prim_path": "/generated_scene/grabable_items/beaker250ml_3",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/beaker250ml/model_beaker250ml_0.usd",
+        "pos": [-0.1727, 0.2103, 0.8085],
+        "orient": [0.0, 0.0, -0.6257805877690986, 0.7799991384427046]
+      },
+      {
+        "prim_name": "bottle_in_lab_4",
+        "prim_path": "/generated_scene/grabable_items/bottle_in_lab_4",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/bottle4/model_bottle4_69323.usd",
+        "pos": [-0.1357, 0.4278, 0.808],
+        "orient": [0.0, 0.0, -0.9852992893569357, 0.17083708728703373]
+      },
+      {
+        "prim_name": "erlenmeyer150ml_5",
+        "prim_path": "/generated_scene/grabable_items/erlenmeyer150ml_5",
+        "usd_ref": "./Object_assets/Object_assets_v1/chemistry_lab_items/erlenmeyer150ml/model_erlenmeyer150ml_0.usd",
+        "pos": [0.1207, 0.2447, 0.808],
+        "orient": [0.0, 0.0, -0.8565404191048844, 0.5160799457832371]
+      }
+    ]
+  }
+}

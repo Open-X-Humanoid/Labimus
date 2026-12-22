@@ -1,0 +1,252 @@
+# v1 DRAFT -- the full solid-weighing protocol: weigh 0.180 g NaCl, dissolve it,
+# and make up 20 mL of 0.9% (w/v) saline.
+#
+# NOT RUNNABLE YET. Only the five `preparation` steps compile today; the other
+# eight need check methods Arena has no honest implementation of. See the ledger
+# at the bottom of this file. Nothing loads this spec until an EVAL_TASKS entry
+# names it, so it is inert until that work lands.
+#
+# Chemistry, so the numbers are auditable:
+#   0.180 g NaCl / 20.00 mL  =  9.0 mg/mL  =  0.9% (w/v)  =  0.154 mol/L
+#   (M = 58.44 g/mol; 0.180/58.44 = 3.080 mmol in 0.0200 L)
+# That is physiological saline -- a real reagent with a real specification, which
+# is what v0's 0.850 g was not. Choosing a named solution also fixes the target
+# concentration first and derives the mass from it, so the mass is no longer a
+# free parameter someone can argue with.
+#
+# Why 0.180 g is cheaper to simulate than v0's 0.850 g: the powder is a
+# micro-element model (one rigid body per grain, paper Sec. 3). Grain mass must
+# stay well under the 0.001 g tolerance, which caps a NaCl grain (rho = 2.165
+# g/cm^3) at roughly 0.5 mm -> 0.142 mg. 0.180 g is then ~1270 grains against
+# ~5990 for 0.850 g.
+#
+# e_i for this task is the MASS error (paper eq:em, "e_i = e_m or e_p depending
+# on the task"). So `weigh_salt` is the only step carrying precision_threshold
+# here -- unlike the tare task, where the placement is the quantitative target.
+# The probe builder enforces one-precision-step-per-spec, which is that rule.
+#
+# Stage weights: preparation 0.25, weighing 0.40, solution 0.35. Within
+# `preparation` the five steps keep v0's relative magnitudes exactly (0.10 /
+# 0.15 / 0.10 / 0.10 / 0.10, rescaled by 0.25/0.55), so the boat placement stays
+# 1.5x a door step. SP^(k) renormalizes per stage, so these three numbers are
+# what set how much each phase can contribute.
+
+[protocol]
+task_name = "solid_weighing_nacl_v1"
+experiment_type = "solid_weighing_solution"
+description = "Weigh 0.180 g NaCl on the tared balance, transfer it to the reaction bottle, measure 20 mL of water, and dissolve to make 0.9% saline."
+
+[protocol.ordering]
+required_sequence = [
+    "open_balance_door",
+    "place_weigh_boat",
+    "close_balance_door",
+    "press_tare",
+    "open_balance_door_2",
+    "pickup_spatula",
+    "weigh_salt",
+    "remove_weigh_boat",
+    "transfer_salt",
+    "pickup_cylinder",
+    "measure_solvent",
+    "pour_solvent",
+    "dissolve",
+]
+
+# ---------------------------------------------------------------- preparation
+# Identical to cfg_electronic_balance_tare.toml except for the weights: that
+# file rescales these five to sum to 1.0 because it is the whole task there.
+# Here they are one stage of three. Thresholds, tolerances and target prims are
+# the ones gates N5a/N8c measured on the running scene -- do not re-derive them.
+
+[[protocol.steps]]
+name = "open_balance_door"
+stage = "preparation"
+weight = 0.0455
+check_method = "joint_state"
+action_type = "open_door"
+object_id = "electronic_balance_door_right"
+check_prim = "PrismaticJoint_Electronic_balance_right"
+threshold = 0.11
+
+[[protocol.steps]]
+name = "place_weigh_boat"
+stage = "preparation"
+weight = 0.0682
+check_method = "inside"
+action_type = "place"
+object_id = "weighing_pan"
+check_prim = "Weighingpan_1"
+target_prim = "Electronic_balance_2/E_body_1/E_part7_8"
+inside_tolerance = [0.012, 0.012, 0.005, 0.012, 0.012, 0.030]
+# No precision_threshold here, unlike the tare task: e_i for a weighing task is
+# the mass error, and the spec may declare only one.
+preconditions = ["open_balance_door"]
+
+[[protocol.steps]]
+name = "close_balance_door"
+stage = "preparation"
+weight = 0.0455
+check_method = "joint_state"
+action_type = "close_door"
+object_id = "electronic_balance_door_right"
+check_prim = "PrismaticJoint_Electronic_balance_right"
+threshold = 0.02
+comparison = "below"
+preconditions = ["place_weigh_boat"]
+
+[[protocol.steps]]
+name = "press_tare"
+stage = "preparation"
+weight = 0.0455
+check_method = "joint_state"
+action_type = "press"
+object_id = "tare_button"
+check_prim = "PrismaticJoint_Electronic_balance_middle"
+threshold = -0.00065
+preconditions = ["close_balance_door"]
+
+[[protocol.steps]]
+name = "open_balance_door_2"
+stage = "preparation"
+weight = 0.0453
+check_method = "joint_state"
+action_type = "open_door"
+object_id = "electronic_balance_door_right"
+check_prim = "PrismaticJoint_Electronic_balance_right"
+threshold = 0.11
+preconditions = ["press_tare"]
+
+# ------------------------------------------------------------------- weighing
+
+[[protocol.steps]]
+name = "pickup_spatula"
+stage = "weighing"
+weight = 0.07
+check_method = "grasp"          # BLOCKED: handoff H-2
+action_type = "pickup"
+object_id = "spatula"
+check_prim = "Spatula_1"
+preconditions = ["open_balance_door_2"]
+
+[[protocol.steps]]
+name = "weigh_salt"
+stage = "weighing"
+weight = 0.25
+check_method = "weighed"        # BLOCKED: handoff H-1
+action_type = "weigh"
+object_id = "weigh_boat"
+check_prim = "Weighingpan_1"
+# 0.180 g +- 0.001 g is 0.56% relative. Wider than the 0.1% analytical criterion
+# that would apply to a primary-standard titrant, and deliberately so: at this
+# scale the concentration's error budget is dominated by the graduated cylinder
+# (+-0.5 mL of 20 mL = 2.5%), not by the balance. The tolerance is set by what
+# makes the manipulation hard and measurable, and 1 mg on a 0.1 mg-readability
+# balance is exactly that -- roughly seven grains of the simulated powder.
+target_mass = 0.180
+tolerance = 0.001
+precision_threshold = 0.001
+precision_unit = "g"
+preconditions = ["pickup_spatula"]
+
+[[protocol.steps]]
+name = "remove_weigh_boat"
+stage = "weighing"
+weight = 0.08
+check_method = "inside"
+action_type = "place"
+object_id = "weighing_pan"
+check_prim = "Weighingpan_1"
+# Set-down zone on the bench, NOT a negation of `place_weigh_boat` -- the DSL has
+# no "not inside", and "anywhere but the balance" would pass for a pan knocked to
+# the floor. Needs a bench/tray prim in the scene; the layout has none today.
+target_prim = "TODO_bench_setdown_zone"
+inside_tolerance = [0.05, 0.05, 0.01, 0.05, 0.05, 0.05]
+preconditions = ["weigh_salt"]
+
+# ------------------------------------------------------------------- solution
+
+[[protocol.steps]]
+name = "transfer_salt"
+stage = "solution"
+weight = 0.09
+check_method = "content_transferred"   # BLOCKED: new, see ledger NEW-1
+action_type = "pour"
+object_id = "reaction_bottle"
+check_prim = "Reaction_bottle_1"
+# Fraction of the powder's grain bodies whose origin lies inside the bottle.
+# 0.95 rather than 1.0: a few grains stick to the boat in reality and in sim,
+# and demanding every last one would make the step unpassable.
+target_volume = 0.95
+preconditions = ["remove_weigh_boat"]
+
+[[protocol.steps]]
+name = "pickup_cylinder"
+stage = "solution"
+weight = 0.05
+check_method = "grasp"          # BLOCKED: handoff H-2
+action_type = "pickup"
+object_id = "measuring_cylinder"
+check_prim = "Measuring_cylinder_1"
+preconditions = ["transfer_salt"]
+
+[[protocol.steps]]
+name = "measure_solvent"
+stage = "solution"
+weight = 0.09
+check_method = "liquid_measured"   # BLOCKED: new, see ledger NEW-2
+action_type = "measure"
+object_id = "measuring_cylinder"
+check_prim = "Measuring_cylinder_1"
+# 20 mL is not a volumetric-flask size (5/10/25/50/100 are), so this is a
+# graduated-cylinder measurement, not a make-up-to-the-mark. +-0.5 mL is the
+# class-B tolerance at that reading. On the asset's 20.2 mm bore that is +-1.6 mm
+# of liquid height -- a demanding pour, which is the point.
+target_volume = 20.0
+tolerance = 0.5
+preconditions = ["pickup_cylinder"]
+
+[[protocol.steps]]
+name = "pour_solvent"
+stage = "solution"
+weight = 0.07
+check_method = "liquid_measured"   # BLOCKED: new, see ledger NEW-2
+action_type = "pour"
+object_id = "reaction_bottle"
+check_prim = "Reaction_bottle_1"
+# Same predicate, other vessel. Looser than the cylinder reading because the
+# transfer itself loses a film of liquid; the cylinder is where the volume is
+# established, this only checks it arrived.
+target_volume = 20.0
+tolerance = 1.0
+preconditions = ["measure_solvent"]
+
+[[protocol.steps]]
+name = "dissolve"
+stage = "solution"
+weight = 0.05
+check_method = "dissolved"      # BLOCKED: new, see ledger NEW-3
+action_type = "mix"
+object_id = "reaction_bottle"
+check_prim = "Reaction_bottle_1"
+# There is no solute diffusion in the simulator, so this cannot be a chemical
+# check. It is an agitation check: the bottle stays capped and is inverted or
+# swirled past a threshold for a sustained interval. Whatever form it takes, it
+# must not be a stub that returns True -- see the H-1 note in check_methods.py.
+threshold = 3.0
+preconditions = ["pour_solvent"]
+
+# ------------------------------------------------------------- implementation
+# ledger -- what stands between this draft and a runnable v1.
+#
+#   H-1  weighed             owned by the team; stub returns True today
+#   H-2  grasp               owned by the team; proximity proxy today
+#   NEW-1 content_transferred   grain-count containment; needs the powder asset
+#   NEW-2 liquid_measured       liquid column height -> volume; needs a liquid
+#                               representation and a per-vessel bore calibration
+#                               gate in the shape of N8c
+#   NEW-3 dissolved             agitation, not chemistry
+#
+# Scene assets still missing from the layout: the powder, the reaction bottle,
+# the graduated cylinder (chem-asset has measuring_cylinder, ~50 mL, 20.2 mm
+# bore), the spatula, and a bench set-down zone prim.

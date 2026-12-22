@@ -1,0 +1,138 @@
+# Task 108 -- grasp the round-bottom flask with the left hand, hand it off to
+# the right hand in mid-air, then place it down.
+#
+# Steps execute strictly in the order they appear below. `preconditions` is
+# documentation, not enforcement -- step order is the real gate.
+#
+# Scene facts read directly from the real scene layout, not guessed:
+#   .../108-pass_flask_with_both_hands/108_0/108_0.json's `container` table ->
+#   table_2/items[7]/Round_flask100ml_magnetic_powder_liquid_13 (asset
+#   "flask100ml_magnetic_powder_liquid" -- a bare flask, no cap/funnel combo,
+#   unlike 103/104/107's target objects). Renumbered from "_14" to "_13"
+#   2026-09-04 by an upstream asset-library refresh (its own iron-stand
+#   neighbour, Iron_stand_9, got merged with a funnel into
+#   "Iron_stand_and_funnel_9" in this same scene, shifting every later
+#   instance index down by one -- see cfg_funnel_removal_and_placement.toml's
+#   header for that merge). Re-verified live post-refresh: same asset, same
+#   world AABB to the millimetre (min=(-0.0428,-3.1577,0.8582)
+#   max=(0.0243,-3.0905,0.9630) vs the pre-refresh reading below), so nothing
+#   in this file's derivation actually changed, only the "_14"/"_13" instance
+#   number in this comment.
+#
+# place_flask's target: TASK-OWNER CONFIRMED (2026-09-04) to be the heating/
+# stirring device (Heating_device_10, "搅拌器"), not the flask's own starting
+# stand -- an earlier revision of this comment used table_2's own layout data
+# (Flask_holder_8 sits at pos=(-0.0039,-3.1029,0.808), the flask itself at
+# pos=(-0.0039,-3.1029,0.858), matching XY exactly with Z offset by the
+# stand's own height) to conclude the flask's resting stand WAS the target --
+# that reasoning correctly identified where the flask STARTS (it is indeed
+# resting on Flask_holder_8 at the scene's initial layout), but conflated
+# "where grasp picks it up from" with "where place puts it down": the task
+# hands the flask off and moves it TO the stirrer, it does not put it back
+# where it started.
+#
+# Heating_device_10 (asset "model_Heatingdevice_69323") has no separately-
+# named "flask cradle" sub-prim of its own, but chemistry_lab_items/
+# flask_heatingdevice/flask_heatingdevice.usd -- a reference asset that ships
+# the SAME heating device pre-combined with a flask already seated on it (the
+# same relationship 109's own scene uses) -- lets the flask's true resting
+# offset be measured directly rather than guessed: in that combo, the flask
+# body (E_body_32, matched via a PhysicsFixedJoint under
+# E_HeatingModule_282/body) sits, relative to the bare device's own local AABB
+# min (computed excluding the flask), at offset min=(0.0563,0.0393,0.0275) m
+# max=(0.1211,0.1043,0.1323) m -- i.e. centred in XY on the device (device's
+# own XY footprint center (0.0181,0.1085) vs. flask's (0.0182,0.1093), 0.8 mm
+# apart) and seated partway down into the device's own height band in Z (a
+# round-bottom flask nested in a support-ring clamp, not perched flush on
+# top). The bare device's own X/Y size in that reference asset (0.1773x0.1422 m)
+# matches 108's real live-scene device to the millimetre (see below),
+# confirming the two are the same asset/scale and this offset transfers
+# directly.
+#
+# LIVE-VERIFIED (geometry_probe.py, GPU run against b108000, 2026-09-04;
+# RE-VERIFIED same day after an upstream asset-library refresh touched nearly
+# every other 101-109 scene -- Heating_device_10 itself came through this
+# refresh completely unchanged, unlike 109's own heating-device instance
+# which got renamed: re-probing this exact prim path post-refresh gave a
+# byte-identical world AABB, so nothing below needed re-deriving):
+#   Heating_device_10/E_HeatingModule_282 world AABB: min=(-0.5776,-3.2125,0.8887)
+#     max=(-0.4002,-3.0703,0.9290), size 0.1773x0.1422x0.0403 m (X/Y match the
+#     reference asset's bare-device size exactly).
+#   Applying the reference offset above to this live min gives the flask's
+#     expected landing zone: min=(-0.5213,-3.1732,0.9162)
+#     max=(-0.4565,-3.1082,1.0210), size 0.0648x0.0650x0.1048 m -- the Z size
+#     (0.1048 m) matches the flask's own independently-measured height
+#     exactly (see Round_flask100ml_..._14 below), a strong cross-check that
+#     the derivation is self-consistent, not an artefact.
+#   Round_flask100ml_magnetic_powder_liquid_14 (the flask itself, for size
+#     reference): world AABB min=(-0.0375,-3.1371,0.8582) max=(0.0306,-3.0688,0.9630),
+#     size 0.0681x0.0683x0.1048 m.
+#   Flask_holder_8 (where the flask STARTS, not this step's target -- kept
+#     here only to document the elimination that was corrected): world AABB
+#     size 0.0998x0.0998x0.0500 m.
+#
+# A (left grasp) and B (final placement) are the two scored operations.
+# No independent handoff gate. Original A/B weights .25/.30 are normalized.
+
+[protocol]
+task_name = "pass_flask_with_both_hands"
+experiment_type = "bimanual_handoff"
+description = "Grasp the round-bottom flask with the left hand, hand it off to the right hand in mid-air, then place it down."
+
+[protocol.ordering]
+required_sequence = [
+    "grasp_flask_left",
+    "place_flask",
+]
+
+[[protocol.steps]]
+name = "grasp_flask_left"
+stage = "handoff"
+weight = 0.45454545454545453
+# Strengthened 2026-10-12: the grasp proxy below must also show a fresh lift
+# and remain satisfied for the configured hold window. No force sensor is used.
+# Per "抓取（左，左手抓取圆底烧瓶）" this is the LEFT hand. Bindings needed at
+# eval_tasks.py registration: {"robot_asset_name": "robot", "hand_side":
+# "left", "object_asset_name": "Round_flask100ml_magnetic_powder_liquid_13"}.
+check_method = "grasped_lifted"
+# Lift at least 2 cm above the first scored pose and hold for 0.5 s.
+lift_height = 0.02
+hold_seconds = 0.5
+action_type = "grasp"
+object_id = "round_bottom_flask"
+
+[[protocol.steps]]
+name = "place_flask"
+stage = "handoff"
+weight = 0.5454545454545454
+check_method = "placed"
+# Require both hands clear and target containment continuously for 0.5 seconds.
+hold_seconds = 0.5
+release_clearance = 0.02
+action_type = "place"
+object_id = "round_bottom_flask"
+target_prim = "Heating_device_10/E_HeatingModule_282"
+# Container is the closest real, addressable prim to the derived landing
+# zone (see header comment) -- there is no finer-grained named sub-prim
+# (e.g. a "cradle"/"ring" Xform) on the standalone device asset to bind
+# instead. This makes the tolerance asymmetric in what it actually
+# constrains, which is worth being explicit about rather than papering over:
+#   XY: E_HeatingModule_282's own bbox (0.1773x0.1422 m) is already centred
+#     on the true landing zone (device/flask XY centres are 0.8 mm apart --
+#     see header comment), so even near-zero XY slack (0.01 m here) already
+#     requires the flask sit within the device's own real footprint -- a
+#     large improvement over "anywhere on the 1.5x0.99 m tabletop", though
+#     not as tight as the true ~6.5x6.5 cm landing zone itself (no prim
+#     exists to bind that tightly without editing the asset).
+#   Z max: must reach the derived landing zone's top (1.0210 m), which is
+#     0.0920 m above E_HeatingModule_282's own measured top (0.9290 m) --
+#     tolerance 0.095 m for a hair of margin.
+#   Z min: the derived landing zone's bottom (0.9162 m) is already 0.0275 m
+#     *above* E_HeatingModule_282's own measured bottom (0.8887 m), so this
+#     side is non-binding at any non-negative tolerance -- the check cannot
+#     detect a flask resting too low (e.g. jammed against the device's base
+#     rather than seated in its clamp) via this container alone. Kept at
+#     0.01 m (not 0) purely for measurement-noise slack, not because it is
+#     doing meaningful work.
+inside_tolerance = [0.01, 0.01, 0.01, 0.01, 0.01, 0.095]
+preconditions = ["grasp_flask_left"]

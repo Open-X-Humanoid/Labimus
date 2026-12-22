@@ -1,0 +1,19 @@
+policy: act
+profile: formal
+tuning_mode: full_policy
+precision: fp32
+image_size:
+- 360
+- 640
+dataset: ${DATASET}
+repo_id: ${LEROBOT_REPO_ID}
+output: ${RUN_DIR}
+steps: 100000
+batch_size: 16
+num_workers: 4
+seed: 1
+save_steps: 20000
+log_steps: 200
+learning_rate: 1.0e-05
+backbone_learning_rate: 1.0e-05
+weight_decay: 0.0001

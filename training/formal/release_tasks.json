@@ -1,0 +1,100 @@
+{
+  "101a": {
+    "download_task": "101_A-balance_door_opening",
+    "hand": "h2",
+    "task_name": "open-door-of-balance-with-right-arm",
+    "scene_component": "101_A-open_door_of_3cm_random_balance_with_right_arm",
+    "instruction": "Open the balance door with the right hand.",
+    "acquisition_mode": "atomic_standalone"
+  },
+  "101b": {
+    "download_task": "101_B-boat_grasping_and_placement",
+    "hand": "h2",
+    "task_name": "open-door-of-balance-with-right-arm",
+    "scene_component": "101_B-put_weighingpan_into_balance_with_right_arm",
+    "instruction": "Place the weighing boat at the center of the balance with the right hand.",
+    "acquisition_mode": "atomic_standalone"
+  },
+  "101d": {
+    "download_task": "101_D-tare_button_interaction",
+    "hand": "h2",
+    "task_name": "open-door-of-balance-with-right-arm",
+    "scene_component": "101_D-press_button_on_balance_with_right_arm",
+    "instruction": "Press the balance tare button with the right hand.",
+    "acquisition_mode": "atomic_standalone"
+  },
+  "101long": {
+    "download_task": "101-balance_preparation_and_taring",
+    "hand": "h2",
+    "task_name": "open-door-of-balance-with-right-arm",
+    "scene_component": "101-electronic_balance_tare_task",
+    "instruction": "Open the balance door, place the weighing pan inside, close the door, press tare, then reopen the door.",
+    "acquisition_mode": "long_horizon_segment"
+  },
+  "103a": {
+    "download_task": "103_A-funnel_grasping",
+    "hand": "h2",
+    "task_name": "install_funnel",
+    "scene_component": "103-install_funnel",
+    "instruction": "Grasp and lift the funnel with the right hand.",
+    "acquisition_mode": "atomic_standalone"
+  },
+  "106a": {
+    "download_task": "106_A-pipette_grasping",
+    "hand": "h3",
+    "task_name": "pipette_liquid_transfer_task",
+    "scene_component": "106-pipette_liquid_transfer_task",
+    "instruction": "Grasp the pipette gun.",
+    "acquisition_mode": "long_horizon_segment"
+  },
+  "106b": {
+    "download_task": "106_B-preheld_pipette_aspiration",
+    "hand": "h3",
+    "task_name": "pipette_liquid_transfer_task",
+    "scene_component": "106_B-pipette_liquid_transfer_task",
+    "instruction": "Aspirate liquid from the reagent bottle with the pipette.",
+    "acquisition_mode": "atomic_standalone",
+    "atomic_task": "106-B"
+  },
+  "106d": {
+    "download_task": "106_D-pipette_return",
+    "hand": "h3",
+    "task_name": "pipette_liquid_transfer_task",
+    "scene_component": "106_D-pipette_liquid_transfer_task",
+    "instruction": "Place the held pipette back onto its stand, release it, and withdraw both hands.",
+    "acquisition_mode": "atomic_standalone",
+    "atomic_task": "106-D"
+  },
+  "106long": {
+    "download_task": "106-pipetting",
+    "hand": "h3",
+    "task_name": "pipette_liquid_transfer_task",
+    "scene_component": "106-pipette_liquid_transfer_task",
+    "instruction": "Grasp the pipette gun, aspirate a metered dose from the reagent bottle, dispense it into the flask through the funnel, then place the pipette back on its stand.",
+    "acquisition_mode": "long_horizon_segment"
+  },
+  "108a": {
+    "download_task": "108_A-flask_grasping",
+    "hand": "h2",
+    "task_name": "pass_flask_with_both_hands",
+    "scene_component": "108-pass_flask_with_both_hands",
+    "instruction": "Grasp the round-bottom flask with the left hand.",
+    "acquisition_mode": "atomic_standalone"
+  },
+  "108long": {
+    "download_task": "108-bimanual_handover",
+    "hand": "h2",
+    "task_name": "pass_flask_with_both_hands",
+    "scene_component": "108-pass_flask_with_both_hands",
+    "instruction": "Grasp the round-bottom flask with the left hand, hand it off to the right hand in mid-air, then place it down.",
+    "acquisition_mode": "full_workflow_single_recording"
+  },
+  "109": {
+    "download_task": "109-stirrer_setup",
+    "hand": "h3",
+    "task_name": "stirrer-activation",
+    "scene_component": "109-start_the_mixer",
+    "instruction": "Turn the heating stirrer's knob to 300 rpm, then press the start button.",
+    "acquisition_mode": "atomic_standalone"
+  }
+}

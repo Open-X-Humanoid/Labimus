@@ -1,0 +1,28 @@
+[robot]
+id = "tianyi2"
+executor = "../../scripts/tianyi2_zmq_collect.py"
+environment = "tianyi2_data_collection"
+
+[connection]
+tiansuo_ip = "127.0.0.1"
+teleop_freq = 60
+
+[collection]
+save_path = "./outputs/tianyi2_collection"
+task_name = "tianyi2_brainco2"
+episode_length = 2000
+sim_id_prefix = "a"
+state_file = "~/.cache/xhumanoid/sim/default.toml"
+xrocs_req_port = 5558
+xrocs_timeout_ms = 1000
+raw_stride = 2
+aligned_stride = 4
+
+[runtime]
+if_cpu = 0
+headless = false
+visualizer = "kit"
+dry_run_no_xrocs = false
+skip_sync_check = false
+debug_tiansuo_action = false
+enable_pinocchio = false

@@ -1,0 +1,128 @@
+# Tare operation -- the first five steps of the paper's solid-weighing protocol.
+#
+# Weights are the paper's, rescaled: it assigns door/tare 0.10 each and
+# place-weigh-boat 0.15 within a 7-step protocol summing to 1.0; these five steps
+# sum to 0.55 there. Dividing by 0.55 preserves every relative magnitude (the boat
+# placement stays 1.5x a door step) while satisfying the DSL validator's
+# sum-to-one rule. See docs plan 2026-07-29, Part 2.0.
+#
+# Joint names come from N1's runtime probe, not from the asset file: the balance
+# has a door and a button both named "_right", and Isaac Lab de-duplicates one to
+# "_right_0". Travel tells them apart -- doors slide 0.15 m, buttons 0.00142 m.
+#
+# LIVE-VERIFIED (geometry_probe.py, GPU run against b101000, 2026-09-04): the
+# balance actually has THREE independent sliding door panels
+# (PrismaticJoint_Electronic_balance_{left,up,right}, each [0, 0.15] m), the
+# same layout since confirmed on 102/104's balance assets -- not a single door.
+# open_balance_door/open_balance_door_2 correctly stay bound to "right" only
+# (the task never authors the robot to touch left/up, so requiring all three
+# open would make the step unsatisfiable); close_balance_door's real binding
+# (eval_tasks.py) now checks all three panels, since "closed" should mean the
+# balance is actually sealed, not just that the one panel the task happens to
+# move is back at rest. check_prim below is documentation only -- the real
+# joint pattern build_predicates() compiles against lives in eval_tasks.py's
+# bindings dict, not this field.
+#
+# stage is uniformly "preparation": this task is the preparation phase of the full
+# protocol, so SP^(preparation) equals SP here by construction. The label is kept
+# so these steps slot into the complete protocol unchanged.
+
+[protocol]
+task_name = "electronic_balance_tare"
+experiment_type = "solid_weighing_closed"
+description = "Open the balance door, place the weighing pan inside, close the door, press tare, reopen the door."
+
+[protocol.ordering]
+required_sequence = [
+    "open_balance_door",
+    "place_weigh_boat",
+    "close_balance_door",
+    "press_tare",
+    "open_balance_door_2",
+]
+
+[[protocol.steps]]
+name = "open_balance_door"
+stage = "preparation"
+weight = 0.1818
+check_method = "joint_state"
+action_type = "open_door"
+object_id = "electronic_balance_door_right"
+check_prim = "PrismaticJoint_Electronic_balance_right"
+threshold = 0.11
+
+[[protocol.steps]]
+name = "place_weigh_boat"
+stage = "preparation"
+weight = 0.2727
+check_method = "placed"
+# Require both hands clear and target containment continuously for 0.5 seconds.
+hold_seconds = 0.5
+release_clearance = 0.02
+action_type = "place"
+object_id = "weighing_pan"
+check_prim = "Weighingpan_1"
+# The weighing disk, not the balance body. Containment against the whole balance
+# put the accepted region around its bounding-box centre, which sits 28.1 mm from
+# the disk -- so a pan placed dead-centre on the disk was judged *not* placed,
+# while everything judged placed was already past the precision tolerance.
+# S and P were describing disjoint sets of placements (gate N8c).
+target_prim = "Electronic_balance_weighing_2/E_body_1/E_part7_8"
+# Instance renamed 2026-09-04 (upstream asset-library update: this scene's
+# balance instance is now "Electronic_balance_weighing_2", was
+# "Electronic_balance_2" -- same electronic_balance_Weighing asset, same
+# joint/sub-prim layout, re-confirmed live post-rename; see eval_tasks.py's
+# _DISK comment). Disk 77.7 x 77.7 x 10.6 mm (re-measured post-rename; an
+# earlier 83 x 83 mm reading came from the instance that occupied this slot
+# before the rename), pan 52.4 x 61.7 x 15.2 mm, both measured on the running
+# scene. 12 mm of lateral slack puts the acceptance window at roughly +-27 mm in X
+# and +-23 mm in Y -- concentric with the 15 mm precision tolerance but wider, which
+# is the point: a policy can place the pan well enough to count as placed and still
+# miss the tolerance, which is the gap the paper measures. 5 mm buys back the pan's own
+# origin-to-bounding-box offset, which is not centred and made a 10 mm placement
+# fail on one side of Y while passing on the other (gate N8c).
+# The 30 mm of upper-Z slack is the pan's own height: it rests *on* the disk, so
+# its box necessarily sticks out of the disk's.
+inside_tolerance = [0.012, 0.012, 0.005, 0.012, 0.012, 0.030]
+precision_threshold = 15.0
+precision_unit = "mm"
+preconditions = ["open_balance_door"]
+
+[[protocol.steps]]
+name = "close_balance_door"
+stage = "preparation"
+weight = 0.1818
+check_method = "joint_state"
+action_type = "close_door"
+object_id = "electronic_balance_door_right"
+# Documentation only -- see header comment; the real (multi-panel) pattern is
+# in eval_tasks.py's bindings.
+check_prim = "PrismaticJoint_Electronic_balance_(left|up|right)"
+# N5a measured this joint's range as [0, 0.15]: closed is 0. The old scene's -0.12
+# is unreachable here, and so is any negative threshold -- hence the explicit
+# comparison rather than encoding the direction in the sign.
+threshold = 0.02
+comparison = "below"
+preconditions = ["place_weigh_boat"]
+
+[[protocol.steps]]
+name = "press_tare"
+stage = "preparation"
+weight = 0.1818
+check_method = "joint_state"
+action_type = "press"
+object_id = "tare_button"
+check_prim = "PrismaticJoint_Electronic_balance_middle"
+threshold = -0.00035
+preconditions = ["close_balance_door"]
+
+[[protocol.steps]]
+name = "open_balance_door_2"
+stage = "preparation"
+weight = 0.1819
+check_method = "joint_state"
+action_type = "open_door"
+object_id = "electronic_balance_door_right"
+check_prim = "PrismaticJoint_Electronic_balance_right"
+threshold = 0.11
+preconditions = ["press_tare"]

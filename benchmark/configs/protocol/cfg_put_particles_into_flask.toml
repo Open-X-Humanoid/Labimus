@@ -1,0 +1,196 @@
+# Task 104 -- open the balance door, grasp the weighing boat, pour its
+# contents through a (pre-installed) funnel into the flask, place the boat
+# back, close the door.
+#
+# Steps execute strictly in the order they appear below (SopStepTracker.tick()
+# only ever evaluates the single currently-active step). `preconditions` is
+# documentation, not enforcement -- step order is the real gate.
+#
+# Scene facts read directly from the real scene layout, not guessed:
+#   .../104-put_particles_into_flask/104_0/104_0.json's `container` table ->
+#   table_1/items[0]/Electronic_balance_weighing_1 (asset
+#   "electronic_balance_Weighing", the SAME asset as 101's balance) and
+#   Weighingpan_6 (asset "weighingpan_001_T1", the weighing boat) and
+#   Flask_holder_and_flask100ml_and_magnetic_funnel_2 (asset
+#   "cap_flask100ml_magnetic_and_funnel" -- this combo asset already has a
+#   funnel seated in the flask's neck; 104's collection TOML never has the
+#   operator install one, unlike 103).
+#
+# RE-VERIFIED 2026-09-04 after an upstream asset-library refresh: this
+# instance/asset pair was "Electronic_balance_1"/"electronic_balance_001_T1"
+# before that day, and the funnel-in-flask combo was two SEPARATE instances,
+# "Flask_holder_2" (empty cradle) sitting under "Flask100ml_with_magnetic_bar_
+# and_funnel_7" (asset "flask100ml_with_magnetic_bar_and_funnel") -- the
+# refresh merged holder+flask+funnel into the single instance named above.
+# Neither change affects this protocol's actual bindings: the balance swap is
+# the same "different asset, identical joint/sub-prim layout" story as 101's
+# (re-confirmed live below), and the flask/funnel merge doesn't matter because
+# no step in this file references the flask or funnel by name at all (see
+# pour_into_flask's header note on why "particles left the pan" is checked
+# instead of "particles are in the flask").
+#
+# LIVE-VERIFIED (geometry_probe.py, GPU run against b104000, 2026-09-04, and
+# RE-VERIFIED same day post-refresh against the renamed instance):
+# electronic_balance_Weighing is NOT a "single sliding door" asset -- an
+# earlier draft of this comment claimed it was, following 101's own comment
+# about its (at the time identically-typed) Electronic_balance_2. A live
+# find_joints() probe against ".*Electronic_balance.*" enumerates the SAME
+# 8-DOF layout as 102's balance: THREE real doors
+# (PrismaticJoint_Electronic_balance_{left,up,right}, each [0, 0.15] m) plus 5
+# buttons that all land on deduped names
+# (_middle/_middle1/_middle2/_left_0/_right_0, each [-0.00071, 0.00071] m) --
+# the bare "right"/"left" names always resolve to the doors, never a button.
+# (Unlike 102's "electronic_balance_open_Weighing" variant, this asset's right
+# door range is [0, 0.15] like the other two panels -- no sign flip here.)
+# 101's own registered eval task (eval_tasks.EVAL_TASKS, not this file) only
+# checks the "right" door. An earlier draft of this file deliberately
+# widened the check to all three panels here, reasoning that "the door is
+# closed" should mean every physical panel is shut now that all three are
+# confirmed to resolve unambiguously (see the LIVE-VERIFIED note above).
+# CORRECTED 2026-09-06 (task-owner directive: "open/close_balance_door都是
+# 右门" -- this task's own robot operation, like 101's and 102's, only ever
+# touches the RIGHT door): reverted to right-door-only, matching 101/102's
+# convention. Checking all three panels made a step that a real, correct
+# demonstration can never pass (left/up are never touched, so they stay
+# closed at 0 -- fine for close_balance_door's "below" comparison, but
+# open_balance_door's "above" comparison would require them to be
+# meaningfully open, which they never are).
+#
+# pour_into_flask (CORRECTED 2026-09-06, task-owner directive: "pour_into_
+# flask应该检测圆底烧瓶中是否有30个粒子") now directly checks that the
+# particles landed IN THE FLASK, not merely that they left the weighing
+# pan's region -- see check_methods._particles_in_container_predicate,
+# which reuses terminations._container_aabb (the same live-measured,
+# UsdGeom.BBoxCache world AABB every inside/point_in_container step already
+# relies on) pointed at the flask body's own sub-prim
+# (Flask_holder_and_flask100ml_and_magnetic_funnel_2/E_body_32 -- LIVE-
+# VERIFIED via plain pxr.UsdGeom.BBoxCache against
+# cap_flask100ml_magnetic_and_funnel.usd, 2026-09-06: of the asset's 4
+# top-level children, E_body_32 is the only one shaped/positioned like the
+# flask body itself -- z in [0.019, 0.124] m local, i.e. sitting right on
+# top of model_cap_0's stand (z in [0, 0.05]) and right below
+# model_triangular_funnel_0's spout (z starting at 0.101) -- the other two
+# children are model_magnetic_stir_bar_0 (tiny, nested inside the flask) and
+# model_cap_0 (the stand)). "above 25" (not "above 28"/"29"): mirrors 102's
+# own scoop_particles_into_boat cut (threshold=25 for a 30-particle spawn) --
+# a few particles clinging to the boat/funnel lip after a real pour is
+# normal noise, not a failed pour.
+#
+# Weights: no paper-specified per-step split. pour_into_flask (the task's
+# actual point, action-chain "C") gets the largest share; the rest split
+# evenly, matching 102's convention.
+
+[protocol]
+task_name = "put_particles_into_flask"
+experiment_type = "solid_transfer"
+description = "Open the balance door, grasp the weighing boat, pour its contents through the funnel into the flask, place the boat back, and close the door."
+
+[protocol.ordering]
+required_sequence = [
+    "open_balance_door",
+    "grasp_weighing_boat",
+    "pour_into_flask",
+    "place_boat_back",
+    "close_balance_door",
+]
+
+[[protocol.steps]]
+name = "open_balance_door"
+stage = "transfer"
+weight = 0.15
+check_method = "joint_state"
+action_type = "open_door"
+object_id = "electronic_balance"
+check_prim = "PrismaticJoint_Electronic_balance_right"
+threshold = 0.11
+comparison = "above"
+# Same per-panel cut as 101's open_balance_door -- 0.11 m is 73% of the 0.15 m
+# travel, the same "meaningfully open" cut 101 uses, not independently tuned.
+# Right-door-only, matching 101/102's convention -- see header comment
+# (corrected 2026-09-06; this task's robot only ever touches the right
+# panel, same as 101/102).
+
+[[protocol.steps]]
+name = "grasp_weighing_boat"
+stage = "transfer"
+weight = 0.15
+# check_methods._grasped_predicate (Tier 1, task-owner directive 2026-09-04):
+# fingertip proximity + finger-joint closure + object/hand velocity coupling.
+# Per "抓取（右，抓取称量舟）" this is the RIGHT hand. Bindings needed at
+# eval_tasks.py registration: {"robot_asset_name": "robot", "hand_side":
+# "right", "object_asset_name": "Weighingpan_6"}.
+check_method = "grasped"
+action_type = "grasp"
+object_id = "weighing_boat"
+preconditions = ["open_balance_door"]
+
+[[protocol.steps]]
+name = "pour_into_flask"
+stage = "transfer"
+weight = 0.4
+check_method = "particles_in_container"
+action_type = "pour"
+object_id = "particles"
+target_prim = "Flask_holder_and_flask100ml_and_magnetic_funnel_2/E_body_32"
+# "above 25" (not "above 28"): mirrors 102's own scoop_particles_into_boat
+# cut for the same 30-particle spawn -- see the header comment for the full
+# derivation (flask body prim identification + why 25).
+threshold = 25
+comparison = "above"
+preconditions = ["grasp_weighing_boat"]
+
+[[protocol.steps]]
+name = "place_boat_back"
+stage = "transfer"
+weight = 0.15
+check_method = "inside"
+action_type = "place"
+object_id = "weighing_boat"
+target_prim = "table_1/E_workbench_1/E_tabletop_44"
+# CORRECTED 2026-09-06 (task-owner directive: "place_boat_back称量舟放到
+#桌面上就行" -- after pouring, the empty boat just needs to end up resting
+# on the bench countertop somewhere; it does NOT need to go back onto the
+# balance's weighing disk before the door closes on an now-empty chamber).
+# An earlier draft of this step reused the disk binding above (now dead
+# code, kept only as a comment for its own derivation history) by analogy
+# with 101's place_weigh_boat, which is a genuinely different step (101's
+# whole point IS placing the pan ONTO the balance to be weighed).
+#
+# LIVE-VERIFIED (geometry_probe.py, GPU run against b104000, 2026-09-06):
+# table_1/E_workbench_1/E_tabletop_44 is the bench's actual thin tabletop
+# slab (NOT the whole "table_1" prim, whose own raw AABB spans floor to
+# 1.65 m -- it includes the cabinets/shelving built into this lab-bench
+# asset, so containment against the whole prim would also accept the boat
+# sitting on the floor underneath or a shelf above). This slab measured
+# world Z in [0.876, 0.900] (a 24 mm-thick top), world XY spanning the
+# ENTIRE 1.5 m x 5.0 m bench -- deliberately far wider than needed, since
+# "somewhere on the table" is now the whole requirement, not a precise
+# landing zone. Weighingpan_6 itself measured 48.7 x 58.8 x 15.2 mm at its
+# own current (on-the-balance) resting pose -- same boat asset (weighingpan_
+# 001_T1) as 101's, consistent with 101's own gate-N8c pan measurement.
+#
+# check_methods._inside_predicate requires the object's AABB inside the
+# container's, tolerance-slackened -- since the boat rests ON TOP of the
+# slab (not embedded in it), the upper-Z tolerance must cover the boat's own
+# 15.2 mm height above the slab's 0.900 m top; 0.030 m (reused from the old
+# disk-based tolerance, coincidentally already sized for this exact boat)
+# comfortably does. XY tolerance is nominal (0.012 m, also reused) since the
+# slab's own 1.5 x 5.0 m footprint already makes XY containment a non-issue
+# for any placement actually on this table.
+inside_tolerance = [0.012, 0.012, 0.005, 0.012, 0.012, 0.030]
+preconditions = ["pour_into_flask"]
+
+[[protocol.steps]]
+name = "close_balance_door"
+stage = "transfer"
+weight = 0.15
+check_method = "joint_state"
+action_type = "close_door"
+object_id = "electronic_balance"
+check_prim = "PrismaticJoint_Electronic_balance_right"
+threshold = 0.02
+comparison = "below"
+# Right-door-only, matching 101/102's convention -- see header comment
+# (corrected 2026-09-06; this task's robot only ever touches the right
+# panel, same as 101/102).
+preconditions = ["place_boat_back"]

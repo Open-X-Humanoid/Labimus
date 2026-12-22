@@ -1,0 +1,75 @@
+[task]
+id = "109"
+name = "stirrer-activation"
+description = "Turn the heating stirrer's knob to 300 rpm, then press the start button."
+scene_catalog = "../../assets/usds/scenes_of_data_collection/109-stirrer-activation.json"
+scene_feature = "rigid"
+# default_subtasks 动作链:
+#   A = 旋钮调节(单臂,双指捏住旋钮旋转至 300 rpm)
+#   B = 按键点按(单臂,单指点按启动按键)
+default_subtasks = ["A", "B"]
+
+[xr_camera]
+position = [0.2, 0.0, 0.0]
+orientation_wxyz = [0.59623, 0.38015, -0.38015, -0.59623]
+near_plane = 0.03
+
+# flask_heatingdevice_screen 是"加热台+圆底烧瓶"合并出来的一个 articulation。A 段顺时针
+# 转动右旋钮时,右侧三位数显从 OFF 切到 050,随后每 10 rpm 一档直到 300;左侧温度屏始终 OFF。
+# B 段第一次按下电机按钮后,runtime_behaviors/stirrer.py 给 flask 内部 knob 的 RevoluteJoint
+# 设恒定速度目标 -1800 deg/s(300 rpm),带着挂在 knob 下的液体、粉末和磁子一起转。实际转速
+# 按任务定义固定为 300 rpm,不与 A 段旋钮读数联动,从而避免操作角度误差改变采集结果。启动
+# latch 后不再关闭,因为 109 的动作链里没有"停"这一步。行为按 task.name
+# ("stirrer-activation")从 runtime_behaviors 注册表加载,无需额外 TOML 配置。
+
+# 每个子任务锁哪条手臂(锁住那侧连灵巧手一起冻在子任务起始位姿;只作用于发给仿真、
+# 录进数据集的命令,不影响主动臂手感——见 benchmark/teleop/arm_lock.py)。
+# 109 两步都是右臂单臂作业(拧旋钮到 300 rpm→点按启动键),左臂不参与,全部锁左。
+[subtask_arm_lock]
+A = "left"
+B = "left"
+
+[physics]
+backend = "physx"
+
+[robots.tianyi2]
+enabled = true
+
+[robots.tianyi2.spawn]
+# table_2(通风橱)在场景里的实际坐标约 [-0.02, -3.40, 0],和108/107用的是同一个
+# fume_hood_001_T1 资产、同一个锚点——直接复用108已验证过的推导结论,不重新计算。
+position = [-0.02, -2.57, 0.0]
+orientation_deg = [0.0, 0.0, -90.0]
+
+[robots.tianyi2.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整因为这个缓存bug从未真正在真机上
+# 生效过——用户历次真机反馈测的其实一直是缓存里最早那版IK解。清空缓存后应
+# 用户要求改回这个已被真机实际验证过的最初姿态(从109自己的缓存文件的回收站
+# 副本里直接读出，与104/107/108完全一致)。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]
+
+[robots.tianyi2_revo3]
+enabled = true
+
+[robots.tianyi2_revo3.spawn]
+# table_2(通风橱)在场景里的实际坐标约 [-0.02, -3.40, 0],和108/107用的是同一个
+# fume_hood_001_T1 资产、同一个锚点——直接复用108已验证过的推导结论,不重新计算。
+position = [-0.02, -2.57, 0.0]
+orientation_deg = [0.0, 0.0, -90.0]
+
+[robots.tianyi2_revo3.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整因为这个缓存bug从未真正在真机上
+# 生效过——用户历次真机反馈测的其实一直是缓存里最早那版IK解。清空缓存后应
+# 用户要求改回这个已被真机实际验证过的最初姿态(从109自己的缓存文件的回收站
+# 副本里直接读出，与104/107/108完全一致)。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]

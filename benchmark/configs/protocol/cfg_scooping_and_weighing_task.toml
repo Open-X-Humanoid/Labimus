@@ -1,0 +1,210 @@
+# Task 102 -- grasp the reagent bottle, pick up the spoon, scoop solid
+# particles into the weighing boat until the display reads ~0.180 g, put both
+# tools back, then close the balance door.
+#
+# Steps execute strictly in the order they appear below (SopStepTracker.tick()
+# only ever evaluates the single currently-active step). `preconditions` is
+# documentation, not enforcement -- step order is the real gate.
+#
+# Scene facts (instance keys, asset names) are read directly from the real
+# scene layout, not guessed:
+#   .../102-scooping_and_weighing_task/102_0/102_0.json's `container` table ->
+#   table_1/items[0]/Electronic_balance_open_weighing_1 (asset
+#   "electronic_balance_open_Weighing"). RE-VERIFIED 2026-09-04 after an
+#   upstream asset-library refresh: this instance was "Electronic_balance_open_1"
+#   / asset "electronic_balance_Weighing" before that day -- both the instance
+#   name AND the underlying asset changed (a real swap, not just a rename; the
+#   new asset's own directory, chemistry_lab_items/electronic_balance_open_Weighing/,
+#   predates this refresh, so the scene generator started picking a different
+#   already-existing asset for this slot, not a newly-added one).
+#   collection_tasks/102-weigh-experiment-particles.toml's own [particles] table
+#   anchors 200 particles on Bottle1_body and targets 30 of them landing in the
+#   weighing region (30 x display_mass_kg=6e-6 kg = 0.180 g).
+#
+# scoop_particles_into_boat is a REAL, honest signal, not a proxy: it reuses
+# balance_display.count_particles_in_weighing_region -- the exact PhysX
+# tensor-view read + world-to-balance-local transform + AABB-membership test
+# that also drives this same balance's digital display during collection (see
+# check_methods._particles_in_weighing_region_predicate). threshold=25 (not 30)
+# deliberately leaves ~5 particles of slack off the "exactly 30" ideal the
+# collection TOML's comment describes ("多一颗0.186、少一颗0.174") -- a policy
+# landing 26-30 particles has still recognizably performed the scoop, and
+# demanding the literal maximum would make this step a stricter pass bar than
+# 102's own human demonstrations were authored to hit reliably.
+#
+# close_balance_door: electronic_balance_Weighing (102's balance) is a
+# DIFFERENT physical asset from electronic_balance_001_T1 (101/104's balance,
+# single sliding door) -- it has THREE independent sliding panels
+# (PrismaticJoint_Electronic_balance_{left,up,right}, each travel 0.0-0.15 m,
+# confirmed via a live pxr.Usd.Stage.Traverse() of
+# chemistry_lab_items/electronic_balance_Weighing/electronic_balance_Weighing.usd).
+# "The door is closed" is checked against all three panels, matched by name
+# pattern -- check_methods._joint_state_predicate requires EVERY joint the
+# pattern resolves to satisfy the threshold, so this step only passes once
+# every panel is shut.
+#
+# LIVE-VERIFIED (geometry_probe.py, GPU run against b102000, 2026-09-04): the
+# raw USD's button/door name collision on "PrismaticJoint_Electronic_balance_right"
+# (E_button_32 shares that literal name with the right door -- see
+# eval_tasks.py's comment on 101's analogous door/button pair) resolves
+# cleanly at the live articulation level. A find_joints() probe for
+# ".*Electronic_balance.*" against a running sim enumerated all 8 real DOFs:
+#   PrismaticJoint_Electronic_balance_left    [0, 0.15]   <- door
+#   PrismaticJoint_Electronic_balance_up      [0, 0.15]   <- door
+#   PrismaticJoint_Electronic_balance_right   [0, 0.15]   <- door (bare name: first-encountered-wins)
+#   PrismaticJoint_Electronic_balance_middle  [-0.00071, 0.00071]  <- button
+#   PrismaticJoint_Electronic_balance_middle1 [-0.00071, 0.00071]  <- button
+#   PrismaticJoint_Electronic_balance_middle2 [-0.00071, 0.00071]  <- button
+#   PrismaticJoint_Electronic_balance_left_0  [-0.00071, 0.00071]  <- button (deduped suffix)
+#   PrismaticJoint_Electronic_balance_right_0 [-0.00071, 0.00071]  <- button (deduped suffix)
+# The bare "right" name (0.15 m travel) is unambiguously the DOOR; the
+# colliding button always lands on a "_0"-suffixed name instead. So
+# "PrismaticJoint_Electronic_balance_(left|up|right)" -- an exact literal
+# match against each bare name -- can safely include all three doors and will
+# never accidentally pick up a button. (An earlier draft of this protocol
+# excluded "right" out of unverified caution; that caution turned out to be
+# unnecessary once actually probed, so the check now covers all three panels.)
+#
+# RE-VERIFIED 2026-09-04 against the post-refresh "electronic_balance_open_Weighing"
+# asset (see header comment above): same 8-DOF name layout, BUT the right
+# door's live range is now [-0.15, 0.0] (closed=0, open=NEGATIVE), a sign flip
+# from left/up's [0, 0.15] (closed=0, open=positive) and from this same panel's
+# pre-refresh range. threshold=0.02/comparison="below" still correctly reads
+# left/up as closed (near 0 stays < 0.02; open drives them >= 0.02), but for
+# the sign-flipped right panel "below 0.02" is trivially always true (0 and
+# -0.15 both satisfy it) -- it can no longer distinguish right-open from
+# right-closed. This is harmless for THIS task specifically (102 has no
+# open_balance_door step; nothing ever drives any panel away from its resting
+# ~0 position), but means close_balance_door's real discriminating power here
+# comes from left/up alone, not right. Flagged for whoever next touches a
+# balance-door check on this asset with an actual open step in the sequence.
+#
+# Weights: no paper-specified per-step split for this task. scoop gets the
+# largest share (it is the task's actual point, matching action-chain "C" in
+# the collection TOML); the rest split evenly.
+
+[protocol]
+task_name = "scooping_and_weighing_task"
+experiment_type = "solid_weighing_open"
+description = "Grasp the reagent bottle, pick up the spoon, scoop solid particles into the weighing boat, put both back, and close the balance door."
+
+[protocol.ordering]
+required_sequence = [
+    "grasp_bottle",
+    "pickup_spoon",
+    "scoop_particles_into_boat",
+    "place_bottle_back",
+    "place_spoon_back",
+    "close_balance_door",
+]
+
+[[protocol.steps]]
+name = "grasp_bottle"
+stage = "scooping"
+weight = 0.15
+# check_methods._grasped_predicate (Tier 1, task-owner directive 2026-09-04):
+# fingertip proximity + finger-joint closure + object/hand velocity coupling.
+# Per the task's own action-chain description ("抓取（左，抓取固体试剂瓶
+# Bottle1）"), this is the LEFT hand. Bindings needed at eval_tasks.py
+# registration: {"robot_asset_name": "robot", "hand_side": "left",
+# "object_asset_name": "Particle_bottle_body_4"} (the same bottle instance
+# place_bottle_back below checks).
+check_method = "grasped"
+action_type = "grasp"
+object_id = "reagent_bottle"
+
+[[protocol.steps]]
+name = "pickup_spoon"
+stage = "scooping"
+weight = 0.15
+# Same Tier-1 predicate, RIGHT hand per "工具拾取（右，拾取药匙）". Bindings:
+# {"robot_asset_name": "robot", "hand_side": "right", "object_asset_name":
+# "Spoon_blue_standing_8"}.
+check_method = "grasped"
+action_type = "grasp"
+object_id = "spoon"
+preconditions = ["grasp_bottle"]
+
+[[protocol.steps]]
+name = "scoop_particles_into_boat"
+stage = "scooping"
+weight = 0.4
+check_method = "particles_in_weighing_region"
+action_type = "scoop"
+object_id = "particles"
+threshold = 25
+comparison = "above"
+preconditions = ["pickup_spoon"]
+
+[[protocol.steps]]
+name = "place_bottle_back"
+stage = "scooping"
+weight = 0.075
+# Split out of a single "place_tools_back" step: "放置 & 工具放置" places TWO
+# separate objects (bottle, spoon), but check_methods._inside_predicate only
+# ever tracks one object per step -- needed two steps, not a new multi-object
+# check, since each object's target zone is independent anyway.
+check_method = "inside"
+action_type = "place"
+object_id = "reagent_bottle"
+check_prim = "Particle_bottle_body_4"
+# target_prim binds to the SAME prim as check_prim (the bottle's own instance),
+# not a separate marked "shelf slot" -- there is none in this scene. This
+# works because check_methods._inside_predicate's container side
+# (terminations._container_aabb -> _world_aabb) reads the USD STAGE, and this
+# module's own docstring establishes that stage xforms stay frozen at the
+# reset pose under the Fabric pipeline regardless of what physics does to the
+# object afterward -- so "container AABB of Particle_bottle_body_4" is always
+# its ORIGINAL scene-authored resting spot, never wherever the demo/policy
+# has since carried it, giving "is the bottle's current (live, physics-
+# tracked) position back inside where it started" for free, with no separate
+# static reference prim needed.
+target_prim = "Particle_bottle_body_4"
+# LIVE-VERIFIED (geometry_probe.py, b102000, 2026-09-04; RE-VERIFIED same day
+# after the upstream asset-library refresh -- this instance key was untouched
+# by the refresh, and the re-probed AABB matches the original reading to the
+# millimetre): original resting world AABB min=[1.906,1.353,0.900]
+# max=[1.977,1.425,1.035], size=0.071x0.071x0.135 m. Tolerance: 0.05 m XY
+# (placed back in the general
+# area, not the exact millimetre spot) and -0.03..+0.05 m Z (allow a little
+# vertical settle slop from being set down by hand rather than snapped back
+# to the identical resting orientation).
+inside_tolerance = [0.05, 0.05, 0.03, 0.05, 0.05, 0.05]
+preconditions = ["scoop_particles_into_boat"]
+
+[[protocol.steps]]
+name = "place_spoon_back"
+stage = "scooping"
+weight = 0.075
+check_method = "inside"
+action_type = "place"
+object_id = "spoon"
+check_prim = "Spoon_blue_standing_8"
+# Same self-referential container trick as place_bottle_back above.
+target_prim = "Spoon_blue_standing_8"
+# LIVE-VERIFIED (geometry_probe.py, b102000, 2026-09-04, RE-VERIFIED same day
+# after the upstream asset-library refresh renumbered this instance from
+# "Spoon_blue_standing_10" to "Spoon_blue_standing_8" -- same spoon asset,
+# just a new instance key/position in the regenerated layout): resting world
+# AABB min=[2.163,0.696,0.894] max=[2.187,0.752,1.012],
+# size=0.024x0.056x0.118 m -- notably narrower in X than the bottle (it's a
+# thin spoon handle standing on end), so a tighter XY tolerance than the
+# bottle's still leaves reasonable placement slack relative to the object's
+# own footprint. The self-referential design (target_prim == check_prim, both
+# this same instance) makes the exact absolute position irrelevant to the
+# tolerance choice -- only the object's own size matters, and that is
+# essentially unchanged (still a thin standing spoon).
+inside_tolerance = [0.04, 0.04, 0.03, 0.04, 0.04, 0.05]
+preconditions = ["place_bottle_back"]
+
+[[protocol.steps]]
+name = "close_balance_door"
+stage = "scooping"
+weight = 0.15
+check_method = "joint_state"
+action_type = "close_door"
+object_id = "electronic_balance_open"
+check_prim = "PrismaticJoint_Electronic_balance_(left|up|right)"
+threshold = 0.02
+comparison = "below"
+preconditions = ["place_spoon_back"]

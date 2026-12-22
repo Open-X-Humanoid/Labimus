@@ -1,0 +1,465 @@
+{
+  "schema_version": 1,
+  "id": "lab_v1",
+  "notes": [
+    "Reference-inspired appearance, not manufacturer digital twins or measured BRDF.",
+    "All RGB, roughness and grain values are authored approximations, including wall and ceramic hues; names only are product-verified.",
+    "No chemical, thermal or structural behavior is simulated.",
+    "Operation wall colors are variants of one coating system, not five materials.",
+    "Hood combinations are sourced appearance-factor combinations, not manufacturer-certified assemblies; coated-steel liner is light-duty only."
+  ],
+  "workspaces": {
+    "operation": {
+      "table": [
+        {
+          "id": "epoxy_black",
+          "label": "Black Onyx",
+          "family": "epoxy",
+          "base_color": [
+            0.025,
+            0.028,
+            0.03
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/product-colors",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "epoxy_graphite",
+          "label": "Graphite",
+          "family": "epoxy",
+          "base_color": [
+            0.08,
+            0.09,
+            0.1
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/product-colors",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "epoxy_gray",
+          "label": "Gray",
+          "family": "epoxy",
+          "base_color": [
+            0.3,
+            0.32,
+            0.33
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/product-colors",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "epoxy_white",
+          "label": "Lunar White",
+          "family": "epoxy",
+          "base_color": [
+            0.72,
+            0.73,
+            0.71
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/product-colors",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "phenolic_black",
+          "label": "Carbon Black",
+          "family": "phenolic",
+          "base_color": [
+            0.025,
+            0.025,
+            0.027
+          ],
+          "roughness": 0.62,
+          "metalness": 0,
+          "grain": 0.015,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-spc_cr-product_specifications-2024.pdf",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "phenolic_gray",
+          "label": "Steel Grey",
+          "family": "phenolic",
+          "base_color": [
+            0.23,
+            0.25,
+            0.27
+          ],
+          "roughness": 0.62,
+          "metalness": 0,
+          "grain": 0.015,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-spc_cr-product_specifications-2024.pdf",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "phenolic_white",
+          "label": "Glacier White",
+          "family": "phenolic",
+          "base_color": [
+            0.78,
+            0.79,
+            0.78
+          ],
+          "roughness": 0.62,
+          "metalness": 0,
+          "grain": 0.015,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-spc_cr-product_specifications-2024.pdf",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "ceramic_alu",
+          "label": "Alu",
+          "family": "ceramic",
+          "base_color": [
+            0.4,
+            0.42,
+            0.43
+          ],
+          "roughness": 0.23,
+          "metalness": 0,
+          "grain": 0.008,
+          "pattern": 0,
+          "source": "https://www.systemceram.de/en/products/product-finder/laboratory",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "ceramic_polar",
+          "label": "Polar",
+          "family": "ceramic",
+          "base_color": [
+            0.78,
+            0.77,
+            0.73
+          ],
+          "roughness": 0.23,
+          "metalness": 0,
+          "grain": 0.008,
+          "pattern": 0,
+          "source": "https://www.systemceram.de/en/products/product-finder/laboratory",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "steel_brushed",
+          "label": "Brushed stainless steel",
+          "family": "steel",
+          "base_color": [
+            0.6,
+            0.63,
+            0.66
+          ],
+          "roughness": 0.34,
+          "metalness": 1,
+          "grain": 0.045,
+          "pattern": 1,
+          "source": "https://visu.fi/en/tuotteet/laboratory-furniture/worktops-and-worktops-with-sinks/worktop-materials/",
+          "parameter_basis": "visual_approximation"
+        }
+      ],
+      "wall": [
+        {
+          "id": "wall_white",
+          "label": "White",
+          "family": "wall_coating",
+          "base_color": [
+            0.78,
+            0.78,
+            0.76
+          ],
+          "roughness": 0.65,
+          "metalness": 0,
+          "grain": 0.01,
+          "pattern": 0,
+          "source": "https://industrial.sherwin-williams.com/content/dam/pcg/sherwin-williams/resin-flooring/na/us/en-us/pdfs/submittal-packages/wall/resuwall-hpf-submittal-package-sw-na-en.pdf",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "wall_chapter",
+          "label": "New Chapter",
+          "family": "wall_coating",
+          "base_color": [
+            0.68,
+            0.66,
+            0.6
+          ],
+          "roughness": 0.65,
+          "metalness": 0,
+          "grain": 0.01,
+          "pattern": 0,
+          "source": "https://industrial.sherwin-williams.com/content/dam/pcg/sherwin-williams/resin-flooring/na/us/en-us/pdfs/submittal-packages/wall/resuwall-hpf-submittal-package-sw-na-en.pdf",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "wall_snow",
+          "label": "Melting Snow",
+          "family": "wall_coating",
+          "base_color": [
+            0.7,
+            0.72,
+            0.71
+          ],
+          "roughness": 0.65,
+          "metalness": 0,
+          "grain": 0.01,
+          "pattern": 0,
+          "source": "https://industrial.sherwin-williams.com/content/dam/pcg/sherwin-williams/resin-flooring/na/us/en-us/pdfs/submittal-packages/wall/resuwall-hpf-submittal-package-sw-na-en.pdf",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "wall_edition",
+          "label": "First Edition",
+          "family": "wall_coating",
+          "base_color": [
+            0.54,
+            0.58,
+            0.61
+          ],
+          "roughness": 0.65,
+          "metalness": 0,
+          "grain": 0.01,
+          "pattern": 0,
+          "source": "https://industrial.sherwin-williams.com/content/dam/pcg/sherwin-williams/resin-flooring/na/us/en-us/pdfs/submittal-packages/wall/resuwall-hpf-submittal-package-sw-na-en.pdf",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "wall_rain",
+          "label": "Through the Rain",
+          "family": "wall_coating",
+          "base_color": [
+            0.48,
+            0.57,
+            0.6
+          ],
+          "roughness": 0.65,
+          "metalness": 0,
+          "grain": 0.01,
+          "pattern": 0,
+          "source": "https://industrial.sherwin-williams.com/content/dam/pcg/sherwin-williams/resin-flooring/na/us/en-us/pdfs/submittal-packages/wall/resuwall-hpf-submittal-package-sw-na-en.pdf",
+          "parameter_basis": "visual_approximation"
+        }
+      ]
+    },
+    "hood": {
+      "table": [
+        {
+          "id": "epoxy_black",
+          "label": "Black Onyx",
+          "family": "epoxy",
+          "base_color": [
+            0.025,
+            0.028,
+            0.03
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/product-colors",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "epoxy_graphite",
+          "label": "Graphite",
+          "family": "epoxy",
+          "base_color": [
+            0.08,
+            0.09,
+            0.1
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/product-colors",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "epoxy_gray",
+          "label": "Gray",
+          "family": "epoxy",
+          "base_color": [
+            0.3,
+            0.32,
+            0.33
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/product-colors",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "epoxy_white",
+          "label": "Lunar White",
+          "family": "epoxy",
+          "base_color": [
+            0.72,
+            0.73,
+            0.71
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/product-colors",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "epoxy_tan",
+          "label": "Tan",
+          "family": "epoxy",
+          "base_color": [
+            0.48,
+            0.36,
+            0.23
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-product_catalog_epoxy-2021_online.pdf",
+          "parameter_basis": "visual_approximation",
+          "source_note": "Durcon 2021 epoxy catalog color reference; not measured RGB or current stock guarantee."
+        },
+        {
+          "id": "epoxy_dark_khaki",
+          "label": "Dark Khaki",
+          "family": "epoxy",
+          "base_color": [
+            0.24,
+            0.2,
+            0.14
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-product_catalog_epoxy-2021_online.pdf",
+          "parameter_basis": "visual_approximation",
+          "source_note": "Durcon 2021 epoxy catalog color reference; not measured RGB or current stock guarantee."
+        },
+        {
+          "id": "epoxy_pearl",
+          "label": "Pearl",
+          "family": "epoxy",
+          "base_color": [
+            0.67,
+            0.65,
+            0.58
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-product_catalog_epoxy-2021_online.pdf",
+          "parameter_basis": "visual_approximation",
+          "source_note": "Durcon 2021 epoxy catalog color reference; not measured RGB or current stock guarantee."
+        },
+        {
+          "id": "epoxy_platinum",
+          "label": "Platinum",
+          "family": "epoxy",
+          "base_color": [
+            0.46,
+            0.48,
+            0.47
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-product_catalog_epoxy-2021_online.pdf",
+          "parameter_basis": "visual_approximation",
+          "source_note": "Durcon 2021 epoxy catalog color reference; not measured RGB or current stock guarantee."
+        },
+        {
+          "id": "epoxy_steel_blue",
+          "label": "Steel Blue",
+          "family": "epoxy",
+          "base_color": [
+            0.16,
+            0.25,
+            0.32
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-product_catalog_epoxy-2021_online.pdf",
+          "parameter_basis": "visual_approximation",
+          "source_note": "Durcon 2021 epoxy catalog color reference; not measured RGB or current stock guarantee."
+        },
+        {
+          "id": "epoxy_forest_green",
+          "label": "Forest Green",
+          "family": "epoxy",
+          "base_color": [
+            0.1,
+            0.2,
+            0.15
+          ],
+          "roughness": 0.5,
+          "metalness": 0,
+          "grain": 0.025,
+          "pattern": 0,
+          "source": "https://www.durcon.com/media/Technical_Resources/en_dur/durcon-product_catalog_epoxy-2021_online.pdf",
+          "parameter_basis": "visual_approximation",
+          "source_note": "Durcon 2021 epoxy catalog color reference; not measured RGB or current stock guarantee."
+        }
+      ],
+      "wall": [
+        {
+          "id": "liner_composite",
+          "label": "Fiberglass reinforced composite panel",
+          "family": "composite_liner",
+          "base_color": [
+            0.72,
+            0.7,
+            0.63
+          ],
+          "roughness": 0.48,
+          "metalness": 0,
+          "grain": 0.012,
+          "pattern": 0,
+          "source": "https://www.labconco.com/articles/fume-hood-liner-selection-process",
+          "parameter_basis": "visual_approximation"
+        },
+        {
+          "id": "liner_coated_steel",
+          "label": "Glacier white powder-coated steel",
+          "family": "coated_steel_liner",
+          "base_color": [
+            0.8,
+            0.82,
+            0.81
+          ],
+          "roughness": 0.32,
+          "metalness": 0,
+          "grain": 0.006,
+          "pattern": 0,
+          "source": "https://m.labconco.com/product/basic-laboratory-hoods",
+          "parameter_basis": "visual_approximation",
+          "application_scope": "Light-duty, noncorrosive or moderately corrosive applications; not an acid-duty liner. Appearance only; task suitability must be checked.",
+          "scope_source": "https://www.labconco.com/articles/fume-hood-liner-selection-process"
+        }
+      ]
+    }
+  }
+}

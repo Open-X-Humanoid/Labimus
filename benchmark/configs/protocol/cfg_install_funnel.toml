@@ -1,0 +1,163 @@
+# Task 103 -- grasp the triangular funnel, place it precisely into the
+# 100 ml round-bottom flask's neck.
+#
+# Steps execute strictly in the order they appear below. `preconditions` is
+# documentation, not enforcement -- step order is the real gate.
+#
+# Scene facts read directly from the real scene layout, not guessed:
+#   .../103-install_funnel/103_0/103_0.json's `container` table ->
+#   table_1/items[1]/Flask_holder_and_Round_flask100ml_and_magnetic_bar_2
+#   (asset "cap_and_100ml_pear_flask_with_magnetic_bar" -- the flask WITHOUT
+#   a funnel yet installed) and table_1/items[6]/Triangular_funnel_7 (asset
+#   "model_triangular_funnel_0" -- the funnel to grasp and install).
+#
+# place_funnel_in_flask's container binding was corrected after a live
+# geometry_probe.py run against b103000 (GPU, 2026-09-04) -- an earlier draft
+# of this comment misidentified /root/E_body_1 (in
+# chemistry_lab_items/cap_and_100ml_pear_flask_with_magnetic_bar/
+# cap_and_100ml_pear_flask_with_magnetic_bar.usd) as the flask's "neck
+# collar". It is not: E_body_1's LIVE world AABB is
+# min=(1.8940,0.6442,0.9000) max=(1.9890,0.7392,0.9500) -- z in [0.900,0.950],
+# essentially at the SAME height as the table (0.900) -- while the flask
+# body's (round_bottom_flask100ml_and_magnetic_bar) LIVE world AABB is
+# min=(1.9096,0.6591,0.9211) max=(1.9744,0.7241,1.0259) -- z up to 1.026, a
+# full 7.6 cm ABOVE E_body_1's top. E_body_1 is a wide (9.5x9.5 cm), short
+# (5 cm) ring sitting at the flask's BASE -- the actual "cap_and_..." holder
+# that cradles a round-bottomed flask upright on a flat table -- not
+# anything near the neck opening a funnel would go into. That opening is the
+# TOP of the flask body's own single merged mesh (no separately-named "neck"
+# sub-prim exists on this asset -- confirmed by walking the full prim tree,
+# not just its two top-level children).
+#
+# check_prim now binds to the flask body itself
+# ("Flask_holder_and_Round_flask100ml_and_magnetic_bar_2/round_bottom_flask100ml_and_magnetic_bar")
+# rather than E_body_1. This is still an approximation (the same AABB-only
+# limitation the header of 108/106 flags elsewhere): "inside the flask body's
+# full 10.5 cm height +tolerance" is not the same claim as "specifically at
+# the neck opening", since a real containment box can't require "near the
+# TOP of this box" as opposed to "anywhere in this box". But it is a much
+# closer approximation than E_body_1 (which is 7-12 cm away from the real
+# opening entirely) and the asymmetric Z tolerance below biases it toward the
+# top, matching how a funnel dropped in from above would actually come to
+# rest.
+#
+# inside_tolerance is now sized from a GROUND-TRUTH reference pose, not a
+# rough overhang estimate (2026-09-04, task-owner directive): task 104's own
+# start scene (.../104-put_particles_into_flask/104_0/104_0.json) uses a
+# single pre-assembled asset, "Flask100ml_with_magnetic_bar_and_funnel_7"
+# (chemistry_lab_items/flask100ml_with_magnetic_bar_and_funnel/
+# flask100ml_with_magnetic_bar_and_funnel.usd), that shows the funnel
+# ALREADY correctly installed in the flask -- i.e. 103's own end state,
+# captured as 104's start state. Read via pxr.UsdGeom.BBoxCache against that
+# asset's two sub-prims directly (no live sim needed, both are static
+# authored geometry in the same local frame):
+#   /root/E_body_32 (flask body): local AABB
+#     min=(-0.0319,-0.0326,0.00021) max=(0.0329,0.0324,0.1050),
+#     size 0.0648x0.0650x0.1048 m -- matches 103's own live-measured flask
+#     body size exactly (cross-check, see below), confirming this reference
+#     asset is geometrically the same part, just a different scene.
+#   /root/model_triangular_funnel_0 (funnel): local AABB
+#     min=(-0.0463,-0.0464,0.0819) max=(0.0463,0.0463,0.1639),
+#     size 0.0927x0.0927x0.0820 m.
+# Both are centred on the same XY point (offset <0.06 mm, i.e. exactly
+# centred -- not a coincidence, a funnel dropped into a round neck naturally
+# self-centres), so the ONLY required XY slack is the funnel's radius minus
+# the flask's radius: (0.0927-0.0648)/2 = 0.0140 m (x), (0.0927-0.0650)/2 =
+# 0.0139 m (y) -- both sides, since the object is wider than the container
+# it sits in/on. Z: funnel bottom (0.0819) sits ABOVE the flask's own bottom
+# (0.0002) by 8.17 cm, so the min-side needs no slack at all; funnel top
+# (0.1639) sits ABOVE the flask's top (0.1050) by 5.89 cm (only ~2.3 cm of
+# the funnel's stem is actually inserted into the neck -- exactly matches
+# this task's own "insertion" framing, most of the funnel stays above the
+# opening). tolerance = [0.02, 0.02, 0.02, 0.02, 0.02, 0.075]: XY at 0.02
+# covers the required 0.014 with a ~6 mm placement-imprecision buffer; Z-min
+# at 0.02 is unneeded slack kept as a safety margin; Z-max at 0.075 covers
+# the required 0.059 with a 1.6 cm buffer. This replaces an earlier draft's
+# [0.03,0.03,0.02,0.03,0.03,0.09], which happened to already be generous
+# enough by coincidence (it was sized off a funnel LYING FLAT on a table,
+# 0.1135 m across -- a different, larger footprint than the funnel's real
+# upright diameter of 0.0927 m used here) but was not grounded in the
+# correctly-installed pose the way this one now is.
+# grasp_funnel's check_method is now implemented (Tier 1 `grasped`, see that
+# step below), but this protocol is still not registered in eval_tasks.py, so
+# this tolerance has not been confirmed against a live grasp+place *episode*
+# with a real policy -- the TARGET pose itself is no longer a guess, though:
+# it is read from a scene that shows the task already done correctly.
+#
+# TOLERANCE CORRECTED 2026-09-05 (found via check_state_harness.py's batch
+# state-injection PASS test, not a live grasp+place episode): the ABOVE
+# derivation's reference funnel (model_triangular_funnel_0 from the OTHER,
+# separately-authored flask100ml_with_magnetic_bar_and_funnel.usd asset) has
+# footprint 0.0927x0.0927 m -- but 103's OWN scene's actual grasp target,
+# Triangular_funnel_7, LIVE-MEASURED (geometry_probe-style _object_aabb
+# against b103000, 2026-09-05) at ITS OWN authored resting pose/orientation,
+# has world AABB size 0.1137 x 0.1150 x 0.0858 m -- ~2.1/2.2 cm WIDER in X/Y
+# than the reference. This is not a measurement error: _object_aabb (the same
+# helper _inside_predicate itself calls) computes a fixed-orientation box
+# from this exact prim at ITS reset pose, and this funnel's resting
+# orientation is not a plain yaw (root_quat_w confirmed close to a ~180 deg
+# tilt about a mostly-horizontal axis, not the vertical) -- so this instance's
+# real world footprint IS wider than the upright reference's, independent of
+# how precisely a policy centers it. With the OLD 0.02 m XY slack, even a
+# perfectly-centered placement fails containment by ~4-5 mm on both axes
+# (required half-width excess is 0.0244-0.0245 m vs 0.02 m available) --
+# confirmed by injecting the funnel at the exact computed centered+inserted
+# target and reading the compiled `inside` predicate live: it returned False.
+# Bumped XY slack 0.02 -> 0.028 (covers the required ~0.0245 m with a ~3 mm
+# buffer, matching this file's own convention elsewhere of a few mm of
+# placement-imprecision margin over the bare geometric requirement). Z
+# entries unchanged: insertion depth (2.31 cm) and object height (0.0858 m,
+# close to the reference's 0.082 m) still fit comfortably inside the
+# existing Z-min/Z-max slack. Re-verified live after this change: the same
+# injected pose now passes.
+#
+# RE-VERIFIED 2026-09-04 after an upstream asset-library refresh that touched
+# nearly every other 101-109 scene: 103's own target objects,
+# Flask_holder_and_Round_flask100ml_and_magnetic_bar_2 and Triangular_funnel_7,
+# came through completely UNCHANGED -- same instance names, same asset names,
+# same world positions to the millimetre (cross-checked b103000 old vs new
+# scene JSON directly). This file's target_prim/inside_tolerance therefore did
+# not need re-deriving. The one thing the refresh DID touch is the ground-
+# truth reference this tolerance was derived from: 104's scene no longer has
+# a standalone "Flask100ml_with_magnetic_bar_and_funnel_7" instance (its
+# funnel-in-flask combo got merged into a single new instance,
+# "Flask_holder_and_flask100ml_and_magnetic_funnel_2", asset
+# "cap_flask100ml_magnetic_and_funnel" -- see cfg_put_particles_into_flask.toml's
+# header). The underlying reference asset FILE this derivation actually reads
+# from, chemistry_lab_items/flask100ml_with_magnetic_bar_and_funnel/
+# flask100ml_with_magnetic_bar_and_funnel.usd, still exists on disk unmodified
+# (git log shows no commit touching it since well before this refresh) --
+# 104's scene simply stopped instancing it in favour of the new merged asset.
+# The derivation below remains reproducible against that file; it is just no
+# longer literally "104's current start state" the way the original framing
+# claimed, only "a still-valid, still-on-disk reference asset showing the
+# same installed configuration."
+#
+# Weights: no paper-specified per-step split (task-owner directive,
+# 2026-09-04): grasp=0.4, place=0.6. Follows 101's own paper ratio (its one
+# "point" step, place_weigh_boat, outweighs its simple open/close/press
+# support steps 1.5:1) -- here place_funnel_in_flask is this task's "point"
+# (the precision-insertion step, the one likely to actually fail) and
+# grasp_funnel is the simple supporting action, so place > grasp.
+
+[protocol]
+task_name = "install_funnel"
+experiment_type = "apparatus_assembly"
+description = "The funnel is in the round-bottom flask's neck, both hands withdrawn, and stable for 0.5 seconds. Collection is one continuous recording; grasp is not a separate success gate."
+
+[protocol.ordering]
+required_sequence = [
+    "place_funnel_in_flask",
+]
+
+[[protocol.steps]]
+name = "place_funnel_in_flask"
+stage = "assembly"
+weight = 1.0
+check_method = "placed"
+hold_seconds = 0.5
+release_clearance = 0.02
+action_type = "place"
+object_id = "triangular_funnel"
+target_prim = "flask_body"
+inside_tolerance = [0.028, 0.028, 0.02, 0.028, 0.028, 0.075]

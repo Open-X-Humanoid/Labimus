@@ -1,0 +1,184 @@
+{
+  "schema": "labimus_106_b_held_start_v1",
+  "task": "106",
+  "robot_type": "tianyi2_revo3",
+  "robot": {
+    "left_arm": [
+      -7.25668141967617e-05,
+      -8.6717183876317e-05,
+      8.392879863095004e-06,
+      -1.4193849892762955e-05,
+      -6.567448144778609e-05,
+      3.335362271172926e-05,
+      -4.264182643964887e-05
+    ],
+    "right_arm": [
+      -0.11289126425981522,
+      -0.16729916632175446,
+      -0.32132184505462646,
+      -2.1579880714416504,
+      -0.26342618465423584,
+      0.6807149648666382,
+      0.3550092279911041
+    ],
+    "left_hand": [
+      1.8928624285763362e-06,
+      0.00017140863928943872,
+      0.0003133236605208367,
+      1.2502931895141955e-05,
+      -2.6947416699840687e-05,
+      0.00018369282770436257,
+      0.0003903346660081297,
+      1.8686341718421318e-05,
+      -1.0886370546359103e-05,
+      8.453559712506831e-05,
+      0.0004673262592405081,
+      -6.646851488767425e-06,
+      -2.3955199139891192e-05,
+      7.394946442218497e-05,
+      0.0005248987581580877,
+      -1.0070990356325638e-05,
+      0.00039019141695462167,
+      1.0482959747314453,
+      0.5243605971336365,
+      0.00047431117855012417,
+      2.4827671950333752e-05
+    ],
+    "right_hand": [
+      -0.16632609069347382,
+      1.4155300855636597,
+      1.332121729850769,
+      0.16960272192955017,
+      -0.21125678718090057,
+      1.4017055034637451,
+      1.179797649383545,
+      0.9258100986480713,
+      -0.18130746483802795,
+      1.4241036176681519,
+      1.4477907419204712,
+      0.4485825300216675,
+      -0.21152633428573608,
+      1.4281262159347534,
+      1.483680009841919,
+      0.2473970204591751,
+      0.12560400366783142,
+      1.1370903253555298,
+      0.19003407657146454,
+      0.3942790925502777,
+      0.3931318521499634
+    ],
+    "waist": 0.6098291873931885,
+    "posture_joints": {
+      "first_leg_pitch_joint": 0.6111868023872375,
+      "second_leg_pitch_joint": -1.2182652950286865,
+      "waist_pitch_joint": 0.6098291873931885,
+      "head_pitch_joint": 0.2959119379520416
+    }
+  },
+  "gun": {
+    "name": "Pipette_gun_blue_13",
+    "prim_path": "/World/envs/env_0/generated_scene/grabable_items/Pipette_gun_blue_13",
+    "world_position": [
+      -0.3029499351978302,
+      -3.036271333694458,
+      1.0110387802124023
+    ],
+    "world_quat_xyzw": [
+      -0.03594769164919853,
+      0.057629313319921494,
+      0.7039293050765991,
+      0.7070149183273315
+    ],
+    "pose_source": "scene_entity",
+    "world_lin_vel": [
+      -0.09133236110210419,
+      0.01575765758752823,
+      -0.016971604898571968
+    ],
+    "joint_names": [
+      "PrismaticJoint_manual_single_channel_adjustable_pipette_down02"
+    ],
+    "joint_pos": [
+      -0.0012337530497461557
+    ],
+    "joint_vel": [
+      -0.05621928349137306
+    ]
+  },
+  "hand_joint_names": {
+    "left": [
+      "left_index_MPR_joint",
+      "left_index_MCP_joint",
+      "left_index_PIP_joint",
+      "left_index_DIP_joint",
+      "left_little_MPR_joint",
+      "left_little_MCP_joint",
+      "left_little_PIP_joint",
+      "left_little_DIP_joint",
+      "left_middle_MPR_joint",
+      "left_middle_MCP_joint",
+      "left_middle_PIP_joint",
+      "left_middle_DIP_joint",
+      "left_ring_MPR_joint",
+      "left_ring_MCP_joint",
+      "left_ring_PIP_joint",
+      "left_ring_DIP_joint",
+      "left_thumb_CMP_joint",
+      "left_thumb_CMR_joint",
+      "left_thumb_MCP_joint",
+      "left_thumb_PIP_joint",
+      "left_thumb_DIP_joint"
+    ],
+    "right": [
+      "right_index_MPR_joint",
+      "right_index_MCP_joint",
+      "right_index_PIP_joint",
+      "right_index_DIP_joint",
+      "right_little_MPR_joint",
+      "right_little_MCP_joint",
+      "right_little_PIP_joint",
+      "right_little_DIP_joint",
+      "right_middle_MPR_joint",
+      "right_middle_MCP_joint",
+      "right_middle_PIP_joint",
+      "right_middle_DIP_joint",
+      "right_ring_MPR_joint",
+      "right_ring_MCP_joint",
+      "right_ring_PIP_joint",
+      "right_ring_DIP_joint",
+      "right_thumb_CMP_joint",
+      "right_thumb_CMR_joint",
+      "right_thumb_MCP_joint",
+      "right_thumb_PIP_joint",
+      "right_thumb_DIP_joint"
+    ]
+  },
+  "relative_position": [
+    0.02273151454201647,
+    -0.1259478286043682,
+    0.09259450691150148
+  ],
+  "relative_quat_xyzw": [
+    -0.5593620639225523,
+    0.465465054107834,
+    0.42987472957215517,
+    0.5344755202289067
+  ],
+  "B_contract": {
+    "inside_tolerance": [
+      -0.0124,
+      -0.0124,
+      0,
+      -0.0124,
+      -0.0124,
+      0.03
+    ],
+    "threshold": -0.003,
+    "rebound": 0.0001,
+    "point_offset": [
+      0,
+      0,
+      -0.14039099216461182
+    ]
+  }
+}

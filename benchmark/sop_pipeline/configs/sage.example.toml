@@ -1,0 +1,19 @@
+[model]
+base_url = "http://127.0.0.1:8000/v1"
+model = "InternScience/Sage-A1.5"
+# api_key_env = "SAGE_API_KEY"
+revision = "unverified" # Replace with deployed checkpoint commit before formal validation.
+server_version = "unverified" # Replace with actual tested vLLM version.
+timeout = 180
+max_tokens = 8192
+temperature = 0.0
+enable_thinking = false
+
+[runtime]
+bundles_root = "/absolute/path/to/deployed-bundles"
+timeout = 900
+
+# [tasks."108"]
+# bundle = "/absolute/path/to/scene-matched/bundle"
+# trajectory = "/absolute/path/to/complete-108.hdf5"
+# policy_configured = false

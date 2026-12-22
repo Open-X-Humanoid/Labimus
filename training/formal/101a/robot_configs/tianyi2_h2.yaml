@@ -1,0 +1,40 @@
+states:
+- observation.state.arm.position:
+    origin_keys:
+    - observation.state:
+        start: 0
+        end: 7
+    - observation.state:
+        start: 13
+        end: 20
+- observation.state.hand.position:
+    origin_keys:
+    - observation.state:
+        start: 7
+        end: 13
+    - observation.state:
+        start: 20
+        end: 26
+actions:
+- action.arm.position:
+    origin_keys:
+    - action:
+        start: 0
+        end: 7
+    - action:
+        start: 13
+        end: 20
+    subtract_state: false
+- action.hand.position:
+    origin_keys:
+    - action:
+        start: 7
+        end: 13
+    - action:
+        start: 20
+        end: 26
+    subtract_state: false
+images:
+- observation.images.camera_top:
+    origin_keys: observation.images.head
+norm_stats: "${LINGBOT_NORM_STATS}"

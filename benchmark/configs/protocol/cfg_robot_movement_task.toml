@@ -1,0 +1,189 @@
+# Task 105 -- grasp a container from the workbench, carry it to the fume hood,
+# place it inside.
+#
+# All three steps now compile via build_predicates() given proper bindings:
+# step A ("grasp_container") uses check_methods._grasped_predicate (Tier 1,
+# task-owner directive 2026-09-04 -- see that step below), step B
+# ("navigate_to_fume_hood") reads the robot's own base position, step C
+# ("place_in_fume_hood") is a plain AABB containment check. This protocol is
+# still NOT registered in eval_tasks.EVAL_TASKS -- that is a separate,
+# pending step (wiring the actual per-task bindings dict), not a blocked-on-
+# grasp gap anymore.
+#
+# Step C uses "inside", which -- unlike terminations.py's fuller
+# object_inside_container -- check_methods.py's _inside_predicate does NOT gate
+# on the hand having let go (same as 101's place_weigh_boat: pure AABB
+# containment, no release check).
+#
+# place_in_fume_hood's container is a REAL measured sub-prim, not a
+# placeholder: LIVE-VERIFIED via geometry_probe.py (GPU run against b105000,
+# 2026-09-04) -- table_2/E_body_1/E_tabletop_9's world AABB is
+# min=(-0.7946,-3.9036,0.7802) max=(0.7550,-2.9136,0.8223), size
+# 1.5495x0.9900x0.0421 m, matching the isolated-USD offline measurement
+# (fume_hood_001_T1.usd) to the millimeter -- not a recessed "interior
+# enclosure" the way the task description's "inside" might suggest, but the
+# real, physically-modeled prim a carried object would be set down on.
+# check_prim binds to this sub-prim ("{table_2_prim}/E_body_1/E_tabletop_9"),
+# not the whole fume hood asset (which spans 3.4 m tall including its exhaust
+# chimney -- using that as the container would accept an object "placed"
+# anywhere in mid-air up to the ceiling).
+#
+# The "container from the workbench" object: TASK-OWNER CONFIRMED (2026-09-04)
+# to be the round-bottom flask sitting on the red tray, not Beaker50ml_4 (an
+# earlier, elimination-argument guess -- see git history for that reasoning,
+# now superseded).
+#
+# table_1's items in .../105-robot_movement_task/105_0/105_0.json show
+# "Flask100ml_magnetic_powder_and_funnel_7" (asset "flask100ml_magnetic_powder_
+# and_funnel" -- a round-bottom flask with a funnel + magnetic stir bar welded
+# on via PhysicsFixedJoint, so grasping the flask carries all three as one
+# rigid unit) sitting at pos=(1.9204,0.6690,0.9191), and "Flask_holder_3"
+# (asset "model_cap_0", despite the name -- the same small stand asset as
+# 108's "Flask_holder_8") sitting at pos=(1.9218,0.6673,0.9000) -- XY match to
+# within 1.5 mm, Z offset by exactly the stand's own height: the flask rests
+# directly on this stand. LIVE-VERIFIED (geometry_probe.py, b105000,
+# 2026-09-04) the stand's material includes inputs:diffuseColor=(1,0,0) --
+# literally red -- confirming "红色托" (red tray) is this exact prim, not a
+# guess from shape alone.
+#
+# LIVE-VERIFIED world AABBs (geometry_probe.py, b105000, 2026-09-04):
+#   Flask100ml_magnetic_powder_and_funnel_7: min=(1.8710,0.6076,0.9144)
+#     max=(1.9748,0.7181,1.0875), size 0.1038x0.1105x0.1731 m (funnel sticking
+#     up out of the flask makes this taller than a bare flask would be).
+#   Flask_holder_3 (the red tray, not carried -- grasp lifts the flask off
+#     it): size 0.0983x0.0983x0.0500 m.
+#
+# RE-VERIFIED 2026-09-04 after an upstream asset-library refresh: both this
+# instance and its red-tray neighbour kept their names/asset/position (jitter
+# <3.5 cm from the table layout regenerating, well inside every tolerance
+# below). The flask assembly's own size did shift slightly, though --
+# min=(1.8467,0.6539,0.9162) max=(1.9465,0.7523,1.0843), size
+# 0.0998x0.0984x0.1681 m (down from 0.1038x0.1105x0.1731 m pre-refresh, ~5 mm
+# smaller per axis; the tray itself is unchanged at 0.0983x0.0983x0.0500 m,
+# confirmed by re-probing). The fume hood tabletop is likewise byte-identical
+# to the pre-refresh reading (see place_in_fume_hood below). Re-checked
+# place_in_fume_hood's Z-max requirement against the new, smaller size: still
+# only needs 0.1681 m of slack (vs. the tolerance's 0.18 m), so no numeric
+# change was needed, just this note.
+#
+# NOTE: task-owner confirmed (2026-09-04) 105 stays tienkung3-only for
+# collection -- no [robots.tianyi2.*] section is needed (unlike 101-104/
+# 106-108, which are all tianyi2). collection_tasks/105-robot_movement_task.toml's
+# own tienkung3 spawn was also corrected the same day: it used to sit at a
+# "neutral" room-center point copied from task 204, which didn't fit 105's own
+# subtask chain (A=grasp at the workbench has no preceding "navigate to
+# workbench" step, implying the robot starts there already) -- moved to the
+# same workbench-front stance 101-104 already use ([1.446,1.114], keeping
+# tienkung3's own z=0.968). geometry_probe.py's live verification runs above
+# used this same tianyi2-embodied env (--robot_init_position 1.446 1.114 0)
+# purely as this repo's one GPU-measurement harness (Tianyi2DataCollectionEnvironment);
+# that is unrelated to which robot actually collects 105's real demonstrations.
+#
+# Weights: no paper-specified per-step split for this task (task-owner
+# directive, 2026-09-04): grasp=0.25, navigate=0.30, place=0.45. grasp is the
+# simplest of the three (a static pick, same difficulty class as 101's
+# button/door presses); navigate is a real but process-only step (getting
+# there, not the outcome); place_in_fume_hood is weighted highest as the
+# step that actually signals "task done" -- precise placement inside the
+# hood is where a real attempt is most likely to fall short.
+
+[protocol]
+task_name = "robot_movement_task"
+experiment_type = "mobile_pick_and_place"
+description = "Grasp the container from the workbench, carry it to the fume hood, and place it inside."
+
+[protocol.ordering]
+required_sequence = [
+    "grasp_container",
+    "navigate_to_fume_hood",
+    "place_in_fume_hood",
+]
+
+[[protocol.steps]]
+name = "grasp_container"
+stage = "transport"
+weight = 0.25
+# check_methods._grasped_predicate (Tier 1, task-owner directive 2026-09-04):
+# fingertip proximity + finger-joint closure + object/hand velocity coupling.
+# Per "抓取（右，从操作台抓取容器）" this is the RIGHT hand. Bindings needed at
+# eval_tasks.py registration: {"robot_asset_name": "robot", "hand_side":
+# "right", "object_asset_name": "Flask100ml_magnetic_powder_and_funnel_7"}.
+check_method = "grasped"
+action_type = "grasp"
+# Task-owner confirmed target: the round-bottom flask (+funnel+stir bar, one
+# welded rigid unit) resting on the red tray -- see header comment. Binds to
+# scene instance "Flask100ml_magnetic_powder_and_funnel_7".
+object_id = "round_bottom_flask"
+
+[[protocol.steps]]
+name = "navigate_to_fume_hood"
+stage = "transport"
+weight = 0.30
+check_method = "robot_at_location"
+action_type = "navigate"
+object_id = "tianyi2_base"
+# Real waypoint, not a guess: this is collection_tasks/105-robot_movement_task.toml's
+# own `[robots.tienkung3.navigation.keyboard_targets] b`, the fume-hood standing
+# position the collection task itself navigates to (b = [-0.02, -2.5, ...]). See
+# the binding in eval_tasks.py for the exact coordinates and the body reference.
+#
+# tolerance is a plain XY radius here (robot_at_location's contract), not a
+# 6-vector like inside's -- a navigation arrival check has no container to
+# slacken against.
+#
+# 2026-09-04: tightened from an unverified 0.5 m placeholder to 0.3 m against
+# the real occupancy map clearance collection_tasks/105-robot_movement_task.toml's
+# own header comment already documents for waypoint 'b': "离新栅格化出的通风橱
+# 障碍物北边缘净空0.37m" (0.37 m clearance to the fume hood's obstacle edge).
+# 0.5 m > 0.37 m meant this step could accept an "arrived" pose past that
+# clearance -- i.e. a base position the occupancy grid already treats as
+# inside the fume hood's own footprint, which real navigation could never
+# actually reach without colliding first, but the check would have passed
+# anyway since it never looks at obstacles, just distance to 'b'. 0.3 m stays
+# safely under the 0.37 m clearance (a base position at the tolerance's edge
+# still has >0.07 m of the documented margin left before the obstacle), while
+# remaining close to the ~0.34 m stand-off 106/107/108 already use in practice
+# at this same fume hood (their spawn sits 0.34 m from the tabletop's near
+# edge) -- so it is generous enough for ordinary controller/localization
+# noise without licensing an unreachable "arrival". Still not validated
+# against a live navigation *episode* (only against the static occupancy-map
+# numbers the collection TOML already recorded) -- confirm against a real run
+# before trusting this for a paper-comparable evaluation.
+tolerance = 0.3
+preconditions = ["grasp_container"]
+
+[[protocol.steps]]
+name = "place_in_fume_hood"
+stage = "transport"
+weight = 0.45
+check_method = "inside"
+action_type = "place"
+object_id = "round_bottom_flask"
+target_prim = "fume_hood_tabletop"
+# 2026-09-04: re-sized after the grasp target changed from Beaker50ml_4 to
+# the flask+funnel+stir-bar assembly (see grasp_container/header comment) --
+# it is a much bigger object than the beaker (0.1038x0.1105x0.1731 m vs.
+# 0.0492x0.0478x0.0599 m), so the old tolerance under-covers it. XY slack
+# kept at 0.05 m (still well inside the 0.99x1.5495 m tabletop -- this step's
+# target remains the whole tabletop, not a fitted stand: the fume hood side
+# of this task has no scene-authored "flask goes here" landmark the way
+# 108's heating device does, so "placed it inside the fume hood" is
+# deliberately the coarser, defensible criterion here). Z min slack small
+# (should not sink into the slab); Z max slack covers the taller assembly's
+# height resting on the tabletop: tabletop_max_z(0.8223) +
+# flask_assembly_height(0.1731) - tabletop_max_z = 0.1731 m needed, 0.18 m
+# gives a little margin, the same "object rests ON a flat surface" pattern
+# terminations.py's own docstring notes for the balance disk. Container/
+# object sizes are LIVE-VERIFIED (see header comment); still UNVERIFIED in
+# the narrower sense that no live grasp+place episode has confirmed the
+# flask assembly actually settles flat rather than tipping/rolling once
+# really placed. UPDATE 2026-09-06: this protocol IS now registered in
+# eval_tasks.py (105-robot_movement_task) and its state-injection harness
+# test (check_state_harness.py) confirms this predicate correctly reads
+# True/False for a hand-crafted placed/displaced state -- but that only
+# proves the CHECK is self-consistent, not that a real grasp+place episode
+# settles here without tipping. A round-bottom flask set down loose on a
+# flat tabletop (rather than into a holder) is a real tip-over risk this
+# containment check cannot detect either way.
+inside_tolerance = [0.05, 0.05, 0.02, 0.05, 0.05, 0.18]
+preconditions = ["navigate_to_fume_hood"]

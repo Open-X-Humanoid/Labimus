@@ -1,0 +1,31 @@
+{
+  "_comment": "Static mapping from logical object names to USD prim paths in the fume-hood scene (lab_task_01~05).",
+
+  "electronic_balance": "/generated_scene/grabable_items/Electronic_balance_1",
+  "electronic_balance_door_right": "/generated_scene/grabable_items/Electronic_balance_1/E_door3_131/PrismaticJoint_Electronic_balance_right",
+  "electronic_balance_door_left": "/generated_scene/grabable_items/Electronic_balance_1/E_door1_129/PrismaticJoint_Electronic_balance_left",
+  "electronic_balance_door_up": "/generated_scene/grabable_items/Electronic_balance_1/E_door2_130/PrismaticJoint_Electronic_balance_up",
+  "balance_pan_center": "/generated_scene/grabable_items/Electronic_balance_1/E_body_128/E_part7_104",
+  "tare_button": "/generated_scene/grabable_items/Electronic_balance_1/E_button_133/PrismaticJoint_Electronic_balance_middle",
+
+  "electronic_balance_open": "/generated_scene/grabable_items/Electronic_balance_open_1",
+  "electronic_balance_open_door_right": "/generated_scene/grabable_items/Electronic_balance_open_1/E_door3_131/PrismaticJoint_Electronic_balance_right",
+  "electronic_balance_open_door_left": "/generated_scene/grabable_items/Electronic_balance_open_1/E_door1_129/PrismaticJoint_Electronic_balance_left",
+  "electronic_balance_open_door_up": "/generated_scene/grabable_items/Electronic_balance_open_1/E_door2_130/PrismaticJoint_Electronic_balance_up",
+
+  "weighing_pan": "/generated_scene/grabable_items/Weighingpan_2",
+  "weigh_boat": "/generated_scene/grabable_items/Weighingpan_2",
+
+  "table_top": "/generated_scene/table/fume_hood_001_T1/E_body_1/E_tabletop_9/P_3fba6799cd493320",
+
+  "light_rect_00": "/generated_scene/background/light/RectLight",
+  "light_rect_01": "/generated_scene/background/light/RectLight_01",
+  "light_rect_02": "/generated_scene/background/light/RectLight_02",
+  "light_rect_03": "/generated_scene/background/light/RectLight_03",
+
+  "wall_door_004": "/generated_scene/table/fume_hood_001_T1/E_body_1/E_door004_38/E_Group_39/P_5aff3dbfa7708829",
+  "wall_door_003": "/generated_scene/table/fume_hood_001_T1/E_body_1/E_door003_34/E_Group_35/P_ba0231afef3cec29",
+  "wall_door_001": "/generated_scene/table/fume_hood_001_T1/E_body_1/E_door001_31/E_Group_32/P_269188163480c29",
+  "wall_door_002": "/generated_scene/table/fume_hood_001_T1/E_body_1/E_door002_42/E_Group_43/P_f580eff9cf33ec29",
+  "wall_door_005": "/generated_scene/table/fume_hood_001_T1/E_body_1/E_door005_30/P_25947cd75ba2fc29"
+}

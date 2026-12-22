@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "status": "published on Hugging Face and ModelScope",
+  "repository": "X-Humanoid/Labimus",
+  "demos_per_task": 100,
+  "tasks": [
+    "balance_door_open",
+    "tare_button",
+    "stirrer_setup",
+    "flask_grasp",
+    "funnel_grasp",
+    "pipette_grasp",
+    "boat_place",
+    "pipette_return",
+    "pipette_aspiration",
+    "balance_continuous",
+    "pipetting_continuous",
+    "bimanual_handover_continuous"
+  ],
+  "description": "Downloads contain raw HDF5 recordings. Follow the data preparation guide to convert them before training.",
+  "downloads": {
+    "huggingface": "https://huggingface.co/datasets/X-Humanoid/Labimus",
+    "modelscope": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus"
+  },
+  "archives": [
+    {
+      "path": "trajectories/atomic_tasks/101_A-balance_door_opening.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 2315095759,
+      "sha256": "b301c88156d7d981d94a0c2e42128d511a007d327af068b4e9929d1a442595e5",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/101_A-balance_door_opening.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/101_A-balance_door_opening.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "101_A-balance_door_opening"
+    },
+    {
+      "path": "trajectories/atomic_tasks/101_B-boat_grasping_and_placement.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 4003513931,
+      "sha256": "52e449441cad266f70e98ee9e75dbf146317b75b03ecfee74f907c9d10f03260",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/101_B-boat_grasping_and_placement.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/101_B-boat_grasping_and_placement.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "101_B-boat_grasping_and_placement"
+    },
+    {
+      "path": "trajectories/atomic_tasks/101_D-tare_button_interaction.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 1694108043,
+      "sha256": "baaca3cc7e220c01180e2496d9e1fa2c800213e8385cd07d1a5c6d4e2bbbb1eb",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/101_D-tare_button_interaction.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/101_D-tare_button_interaction.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "101_D-tare_button_interaction"
+    },
+    {
+      "path": "trajectories/atomic_tasks/103_A-funnel_grasping.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 1865858039,
+      "sha256": "4f86a270dff2b947e4ca006febda6d72b6e20ebc1b7d416c6e46baa7fa5fe0f7",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/103_A-funnel_grasping.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/103_A-funnel_grasping.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "103_A-funnel_grasping"
+    },
+    {
+      "path": "trajectories/atomic_tasks/106_A-pipette_grasping.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 2632245592,
+      "sha256": "7aba75f1208238e80d915ce4ada9265bc4872e270241d7b9ccf1162af8e1c9fa",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/106_A-pipette_grasping.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/106_A-pipette_grasping.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "106_A-pipette_grasping"
+    },
+    {
+      "path": "trajectories/atomic_tasks/106_B-preheld_pipette_aspiration.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 4284617765,
+      "sha256": "002c6aaf7a8ca8b22f886092ecadca3c5756e1e2c1616690e7511f31c795b91e",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/106_B-preheld_pipette_aspiration.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/106_B-preheld_pipette_aspiration.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "106_B-preheld_pipette_aspiration"
+    },
+    {
+      "path": "trajectories/atomic_tasks/106_D-pipette_return.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 2342618948,
+      "sha256": "6680b3dc52d60f0ae10281cd64663c17cc07a013213977d1ec9c24fc5df7bd8c",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/106_D-pipette_return.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/106_D-pipette_return.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "106_D-pipette_return"
+    },
+    {
+      "path": "trajectories/atomic_tasks/108_A-flask_grasping.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 2491613188,
+      "sha256": "83c723347511132520fecc3ca502299b3f856961256a2f145984383676f37d99",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/108_A-flask_grasping.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/108_A-flask_grasping.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "108_A-flask_grasping"
+    },
+    {
+      "path": "trajectories/atomic_tasks/109-stirrer_setup.tar.gz",
+      "extract_to": "trajectories/atomic_tasks",
+      "bytes": 3789239357,
+      "sha256": "98317d05e4d35d263bb68fe1f38158ba9b0b1c642c67df4f7fdbf7d24d6bf3f5",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/atomic_tasks/109-stirrer_setup.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/atomic_tasks/109-stirrer_setup.tar.gz",
+      "subset": "atomic_tasks",
+      "task": "109-stirrer_setup"
+    },
+    {
+      "path": "trajectories/continuous_procedures/101-balance_preparation_and_taring.tar.gz",
+      "extract_to": "trajectories/continuous_procedures",
+      "bytes": 14435240197,
+      "sha256": "f46082e794fcbc9a59866b8d29c1ed0d136429fb0c1e8251d8e23c15a9e5dd52",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/continuous_procedures/101-balance_preparation_and_taring.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/continuous_procedures/101-balance_preparation_and_taring.tar.gz",
+      "subset": "continuous_procedures",
+      "task": "101-balance_preparation_and_taring"
+    },
+    {
+      "path": "trajectories/continuous_procedures/106-pipetting.tar.gz",
+      "extract_to": "trajectories/continuous_procedures",
+      "bytes": 16558140981,
+      "sha256": "040d8c57a9433e6ee4ea9401697a629759695cf0e408b3bbdf100081eeb63ba8",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/continuous_procedures/106-pipetting.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/continuous_procedures/106-pipetting.tar.gz",
+      "subset": "continuous_procedures",
+      "task": "106-pipetting"
+    },
+    {
+      "path": "trajectories/continuous_procedures/108-bimanual_handover.tar.gz",
+      "extract_to": "trajectories/continuous_procedures",
+      "bytes": 6924577584,
+      "sha256": "3b9a88e2a5034b1fe032823beab3651dfbb8de3d40ed1a60f230e762761c9941",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/trajectories/continuous_procedures/108-bimanual_handover.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/trajectories/continuous_procedures/108-bimanual_handover.tar.gz",
+      "subset": "continuous_procedures",
+      "task": "108-bimanual_handover"
+    }
+  ],
+  "sha256": "SHA256SUMS"
+}

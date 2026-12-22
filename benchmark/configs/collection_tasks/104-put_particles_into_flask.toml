@@ -1,0 +1,100 @@
+[task]
+id = "104"
+name = "put_particles_into_flask"
+description = "Open the balance door, grasp the weighing boat, pour its solid contents through the funnel into the flask, place the boat back, and close the door."
+scene_catalog = "../../assets/usds/scenes_of_data_collection/104-put_particles_into_flask.json"
+scene_feature = "particles"
+# default_subtasks 动作链:
+#   A = 天平开门(单臂)
+#   B = 抓取(单臂,抓取称量舟)
+#   C = 单臂倾倒(单臂,称量舟对漏斗倾倒)
+#   D = 放置(单臂,放回称量舟)
+#   E = 天平关门(单臂)
+default_subtasks = ["A", "B", "C", "D", "E"]
+
+[xr_camera]
+position = [0.2, 0.0, 0.0]
+orientation_wxyz = [0.59623, 0.38015, -0.38015, -0.59623]
+near_plane = 0.03
+
+# 每个子任务锁哪条手臂(锁住那侧连灵巧手一起冻在子任务起始位姿;只作用于发给仿真、
+# 录进数据集的命令,不影响主动臂手感——见 benchmark/teleop/arm_lock.py)。
+# 104 全程右臂单臂作业(开门→抓称量舟→对漏斗倾倒→放回→关门),左臂不参与,全部锁左。
+[subtask_arm_lock]
+A = "left"
+B = "left"
+C = "left"
+D = "left"
+E = "left"
+
+[physics]
+backend = "physx"
+
+[particles]
+# 104没有102那种专门的颗粒瓶(Bottle1_body/Bottle1_lid),固体直接锚定生成在
+# 称量舟(weighingpan_001_T1)正上方,机器人抓起称量舟时颗粒就在里面。
+# center 只是运行时锚点解析失败时的兜底值,真正生效的是 anchor_asset 动态解析
+# ——启动时会自动定位当前场景变体里称量舟的实际世界坐标,10个变体不用逐个改。
+# count/display_mass_kg/physx_mass_kg跟103同款配方:30颗 x display_mass_kg=6e-6
+# = 0.180g 数显,physx_mass_kg=0.015 只进仿真。原来是count=200且数显跟仿真质量
+# 绑在一起(30g),超过数显9.9999g上限,倒到剩不到约66颗之前数字根本不会变
+# (已知的"数显饱和"限制)。换成这套配方后,倒的过程数显从0.180g开始随倒出量
+# 平滑下降到0,全程可见,顺带解决了饱和问题——跟102(操作员往里加,读数往上涨)
+# 方向相反,104(操作员往外倒,读数往下掉),符合各自任务叙事。
+enabled = true
+asset_path = "../../assets/usds/materials/rigid_particles/particle.usd"
+root_path = "/World/envs/env_0/generated_scene/particles_dynamic"
+count = 30
+center = [2.041, 1.089, 0.974]
+anchor_asset = "weighingpan_001_T1"
+anchor_mode = "world_bbox_top"
+anchor_offset = [0.0, 0.0, 0.0]
+anchor_required = true
+radius = 0.023
+# Relative offsets from center.z, so particles spawn within +/- 5 mm.
+z_range = [-0.005, 0.005]
+physx_mass_kg = 0.015
+display_mass_kg = 0.000006
+seed = 42
+
+[robots.tianyi2]
+enabled = true
+
+[robots.tianyi2.spawn]
+# table_1(实验台/天平区)在场景里的坐标和101/102是同一张桌子、同一批周边物体，
+# 直接复用101/102已验证过的推导结论，不重新计算。
+position = [1.446, 1.114, 0.0]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tianyi2.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整(两次+3cm抬高、104收拢5cm/10cm、
+# 跨任务同步)因为这个缓存bug从未真正在真机上生效过——用户历次真机反馈测的
+# 其实一直是缓存里最早那版IK解。清空缓存后应用户要求改回这个已被真机实际
+# 验证过的最初姿态(从104自己的缓存文件里直接读出，与107/108/109完全一致)。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.1749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3149820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]
+
+[robots.tianyi2_revo3]
+enabled = true
+
+[robots.tianyi2_revo3.spawn]
+# table_1(实验台/天平区)在场景里的坐标和101/102是同一张桌子、同一批周边物体，
+# 直接复用101/102已验证过的推导结论，不重新计算。
+position = [1.446, 1.114, 0.0]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tianyi2_revo3.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整(两次+3cm抬高、104收拢5cm/10cm、
+# 跨任务同步)因为这个缓存bug从未真正在真机上生效过——用户历次真机反馈测的
+# 其实一直是缓存里最早那版IK解。清空缓存后应用户要求改回这个已被真机实际
+# 验证过的最初姿态(从104自己的缓存文件里直接读出，与107/108/109完全一致)。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.1749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.1749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]

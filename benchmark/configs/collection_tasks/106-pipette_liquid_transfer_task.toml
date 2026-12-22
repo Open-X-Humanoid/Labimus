@@ -1,0 +1,63 @@
+[task]
+id = "106"
+name = "pipette_liquid_transfer_task"
+description = "Grasp the pipette gun, aspirate a metered dose from the reagent bottle, dispense it into the flask through the funnel, then place the pipette back on its stand."
+scene_catalog = "../../assets/usds/scenes_of_data_collection/106-pipette_liquid_transfer_task.json"
+scene_feature = "rigid"
+# default_subtasks 动作链:
+#   A = 抓取(单臂,抓取移液枪 Pipette_gun_blue/blue_pipette)
+#   B = 吸液(单臂,移液枪伸入试剂瓶brown_bottle_body液面下吸取定量液体,20ml(5ml*4)仅作任务
+#       描述,不模拟实际液体物理量；按钮按下后回弹时，移液枪液体动画以2倍速倒放)
+#   C = 排液(单臂,移液枪对准反应瓶flask100ml_magnetic_powder_and_funnel的漏斗开口排液,同样
+#       不模拟物理量；B/C 共用移液枪 USD，C 初始吸满，按下按钮以2倍速排液，D 使用静态液体)
+#   D = 放置(单臂,移液枪放回移液枪架 pipette_stand)
+default_subtasks = ["A", "B", "C", "D"]
+
+[xr_camera]
+position = [0.2, 0.0, 0.0]
+orientation_wxyz = [0.59623, 0.38015, -0.38015, -0.59623]
+near_plane = 0.03
+
+# 每个子任务锁哪条手臂(锁住那侧连灵巧手一起冻在子任务起始位姿;只作用于发给仿真、
+# 录进数据集的命令,不影响主动臂手感——见 benchmark/teleop/arm_lock.py)。
+# 106 全程右臂单臂作业(抓移液枪→吸液→排液→放回枪架),左臂不参与,全部锁左。
+[subtask_arm_lock]
+A = "left"
+B = "left"
+C = "left"
+D = "left"
+
+[physics]
+backend = "physx"
+
+[robots.tianyi2]
+enabled = true
+
+[robots.tianyi2.spawn]
+# 复用107/108/109已验证过的table_2房机位(通风橱fume_hood_001_T1锚点)，不重新推导。
+position = [-0.02, -2.57, 0.0]
+orientation_deg = [0.0, 0.0, -90.0]
+
+[robots.tianyi2.initial_state]
+# 复用101/102/103/104/107/108/109共用的IK预备姿态，FK净空校验见设计文档，不单独重解。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]
+
+[robots.tianyi2_revo3]
+enabled = true
+
+[robots.tianyi2_revo3.spawn]
+# 复用107/108/109已验证过的table_2房机位(通风橱fume_hood_001_T1锚点)，不重新推导。
+position = [-0.02, -2.57, 0.0]
+orientation_deg = [0.0, 0.0, -90.0]
+
+[robots.tianyi2_revo3.initial_state]
+# 复用101/102/103/104/107/108/109共用的IK预备姿态，FK净空校验见设计文档，不单独重解。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]

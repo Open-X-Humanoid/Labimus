@@ -1,0 +1,3 @@
+[robot]
+id = "tianyi2_black_revo3"
+environment = "tianyi2_black_revo3_data_collection"

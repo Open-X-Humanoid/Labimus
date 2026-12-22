@@ -1,0 +1,19 @@
+[protocol]
+task_name = "grasp_funnel"
+experiment_type = "assembly"
+description = "103-A: right-hand funnel grasp and lift; candidate thresholds require native validation."
+
+[protocol.ordering]
+required_sequence = ["grasp_funnel"]
+
+[[protocol.steps]]
+name = "grasp_funnel"
+stage = "assembly"
+weight = 1.0
+check_method = "grasped_lifted"
+tolerance = 0.10
+require_thumb_or_colift = false
+lift_height = 0.02
+hold_seconds = 0.5
+action_type = "grasp"
+object_id = "triangular_funnel"

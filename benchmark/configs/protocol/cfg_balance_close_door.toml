@@ -1,0 +1,18 @@
+[protocol]
+task_name = "balance_close_door"
+experiment_type = "balance_atomic"
+description = "Close every balance door panel."
+
+[protocol.ordering]
+required_sequence = ["close_balance_door"]
+
+[[protocol.steps]]
+name = "close_balance_door"
+stage = "preparation"
+weight = 1.0
+check_method = "joint_state"
+action_type = "close_door"
+object_id = "electronic_balance_door"
+check_prim = "PrismaticJoint_Electronic_balance_(left|up|right)"
+threshold = 0.02
+comparison = "below"

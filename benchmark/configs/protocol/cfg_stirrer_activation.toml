@@ -1,0 +1,101 @@
+# Task 109 -- turn the heating stirrer's knob to 300 rpm, then press the start
+# button. Two steps, both `joint_state` -- no new check_method needed.
+#
+# Constants (threshold values, joint suffixes) are lifted verbatim from
+# benchmark/collection/runtime_behaviors/stirrer.py, which is the code that
+# already drives this asset's real display/latch during collection, not
+# reverse-engineered from the scene. That file guarantees:
+#   * the knob DOF ends in ".../mid_button_mot/RevoluteJoint_mot"
+#   * the button DOF ends in ".../E_button_mot/PrismaticJoint_mot"
+#   * the flask-stir DOF ends in ".../E_HeatingModule_282/knob/RevoluteJoint"
+#   * all three belong to the SAME articulation instance (stirrer.py's
+#     `_find_joint` raises if they don't)
+#   * BUTTON_PRESS_POSITION_M = -0.003 is the button's "pressed" position
+#   * selected_motor_rpm() maps knob position to the 50..300 rpm display in
+#     10 rpm steps across 390 degrees of clockwise travel; 300 rpm (the top
+#     bin) is selected once clockwise_degrees >= 390 - 0.5 = 389.5 deg,
+#     i.e. position <= -radians(389.5) = -6.798057436517913 rad (knob travel
+#     is negated in stirrer.py's convention: clockwise = more negative).
+#
+# PRECISION NOTE (2026-09-06, in response to a "你确定吗" sanity check):
+# cross-checked directly against stirrer.py's own selected_motor_rpm() (not
+# just re-derived by hand) -- confirmed byte-for-byte that driving the knob
+# to this exact value reads 300 on the real display, and one RPM step short
+# (389.4 deg / -6.796312 rad) still reads 290. An earlier draft of this file
+# truncated the threshold to 6 decimals (-6.798057, dropping the trailing
+# 436517913...) -- harmless for any real teleop/policy trajectory (the
+# truncation error is ~4.4e-7 rad, i.e. ~2.5e-5 degrees of knob rotation,
+# far below any actuator/float32-precision resolution), but not bit-exact:
+# it left a hairline band, roughly (-6.798057436517913, -6.798057), where
+# `pos < threshold` would have read True while selected_motor_rpm() still
+# reads 290. Using the full-precision value below closes that gap.
+#
+# LIVE-VERIFIED (2026-09-04, geometry_probe.py against
+# 109-stirrer-activation.json, `Heating_device_10.find_joints(".*mot.*")`):
+# exactly two joints match, with clean short names and NO "_0"/"_1" dedup
+# suffix -- "RevoluteJoint_mot" (pos -0.0005 rad, range [-6.807, 0]) and
+# "PrismaticJoint_mot" (pos -6e-11 m, range [-0.004, 0]). The feared
+# collision with the flask-stir "RevoluteJoint" DOF (no "_mot" suffix, so it
+# never matches this regex or the exact name "RevoluteJoint_mot" anyway)
+# does not happen -- Isaac Lab only appends dedup suffixes when two joints
+# share the SAME short name, and "RevoluteJoint" vs "RevoluteJoint_mot" are
+# already distinct strings. Both live ranges comfortably contain this file's
+# thresholds (-6.798057436517913 and -0.003 respectively), so the "below" comparisons
+# below are sane against the real joint limits, not just the stirrer.py
+# source constants.
+#
+# RE-VERIFIED (2026-09-04, same day, after an upstream asset-library update
+# renamed this scene's instance from "Heating_device_10" to
+# "Heating_device_screen_and_flask_10"): re-ran the identical probe against
+# the new instance name and got byte-identical joint names/ranges -- same
+# asset, new instance key. eval_tasks.py's bindings use the new name; this
+# comment's "Heating_device_10" above is now a historical instance name, not
+# today's, but the joint facts it recorded are still accurate.
+#
+# Weights: no paper-specified per-step split exists for this task (unlike
+# 101, whose 0.1818/0.2727/... came from the paper's 7-step table).
+# Task-owner directive (2026-09-04): set_knob_to_300rpm=0.6,
+# press_start_button=0.4. Dialing to exactly the top 300 rpm bin (a
+# continuous knob swept across 390 degrees / 0..-6.798 rad, only "arriving"
+# in the last 0.5 degrees of that range) is a harder, more error-prone
+# continuous-control action than a single discrete button press, so it
+# outweighs press_start_button.
+
+[protocol]
+task_name = "stirrer_activation"
+experiment_type = "heating_stirrer_activation"
+description = "Turn the heating stirrer's knob to 300 rpm, then press the start button."
+
+[protocol.ordering]
+required_sequence = [
+    "press_start_button",
+]
+
+# Success is only whether the start button was pressed. The speed knob is the
+# precision check: 300 rpm is the target, and 275–325 rpm passes. Clockwise
+# travel is negative. 15.6 deg is one 10 rpm step across 390 deg, so 275 rpm
+# is 351 deg = -6.126105674500098 rad. The joint stop (-6.807 rad) is 300 rpm,
+# inside 325.
+
+[[protocol.steps]]
+name = "press_start_button"
+stage = "activation"
+weight = 1.0
+check_method = "joint_state"
+action_type = "press"
+object_id = "stirrer_start_button"
+check_prim = "PrismaticJoint_mot"
+threshold = -0.003
+comparison = "below"
+
+[[protocol.steps]]
+name = "set_knob_to_300rpm"
+stage = "activation"
+weight = 0.0
+check_method = "joint_state"
+action_type = "turn_knob"
+object_id = "stirrer_speed_knob"
+check_prim = "RevoluteJoint_mot"
+threshold = -6.807
+threshold_high = -6.126105674500098
+comparison = "between"

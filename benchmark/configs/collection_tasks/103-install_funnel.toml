@@ -1,0 +1,96 @@
+[task]
+id = "103"
+name = "install_funnel"
+description = "Hold the round-bottom flask steady, grasp the triangular funnel, and place it precisely into the flask's neck."
+scene_catalog = "../../assets/usds/scenes_of_data_collection/103-install_funnel.json"
+scene_feature = "particles"
+# default_subtasks 动作链:
+#   A = 漏斗抓取(单臂,抓取三角漏斗)
+#   B = 漏斗安放(单臂,将漏斗精准放入圆底烧瓶瓶口中心)
+default_subtasks = ["A", "B"]
+
+[xr_camera]
+position = [0.2, 0.0, 0.0]
+orientation_wxyz = [0.59623, 0.38015, -0.38015, -0.59623]
+near_plane = 0.03
+
+# 每个子任务锁哪条手臂(锁住那侧连灵巧手一起冻在子任务起始位姿;只作用于发给仿真、
+# 录进数据集的命令,不影响主动臂手感——见 benchmark/teleop/arm_lock.py)。
+# 103 两步都是右臂单臂作业(抓漏斗→放进烧瓶口),左臂不参与,全部锁左。
+[subtask_arm_lock]
+A = "left"
+B = "left"
+
+[physics]
+backend = "physx"
+
+[particles]
+# 103全程不涉及天平操作(只抓漏斗、装进烧瓶)，称量舟里的颗粒物从头到尾都
+# 不会被碰到——数显只需要一次性显示0.180g，之后不用再更新。
+# 30颗 x display_mass_kg=6e-6 = 0.180g 数显;physx_mass_kg=0.015 只进仿真。
+# static_display=true让
+# balance_display.py只在第一次调用时算一遍就冻结，后续每次调用(采集主循环
+# 每~60步调一次，持续整个episode)在做任何PhysX读取之前直接跳过，避免为一个
+# 永远不会变的读数反复付出张量视图读取+AABB遍历的开销。
+# 锚点是称量舟(weighingpan_001_T1，103本身场景里就有，天平中心)，颗粒物
+# 直接生成在里面。center是运行时锚点解析失败时的兜底值，取自103_0.json里
+# weighingpan_001_T1的真实世界坐标。
+enabled = true
+asset_path = "../../assets/usds/materials/rigid_particles/particle.usd"
+root_path = "/World/envs/env_0/generated_scene/particles_dynamic"
+count = 30
+center = [2.045922040939331, 1.0896210670471191, 0.973939836025238]
+anchor_asset = "weighingpan_001_T1"
+anchor_mode = "world_bbox_top"
+anchor_offset = [0.0, 0.0, 0.0]
+anchor_required = true
+radius = 0.023
+z_range = [-0.005, 0.005]
+physx_mass_kg = 0.015
+display_mass_kg = 0.000006
+static_display = true
+seed = 42
+
+[robots.tianyi2]
+enabled = true
+
+[robots.tianyi2.spawn]
+# table_1(实验台/天平区)在场景里的坐标和101/102是同一张桌子、同一批周边物体，
+# 直接复用101/102已验证过的推导结论，不重新计算。
+position = [1.446, 1.114, 0.0]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tianyi2.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整(两次+3cm抬高、跨任务同步等)因为
+# 这个缓存bug从未真正在真机上生效过。清空缓存后应用户要求改回这个已被真机
+# 验证过的最初姿态——103本身的缓存文件已被删除且找不回，这里沿用的是
+# 104/107/108/109缓存文件/回收站副本里直接读到的同一个共用值(单臂任务设计
+# 上从最早提交起就共用同一个right_arm，按此推断)。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]
+
+[robots.tianyi2_revo3]
+enabled = true
+
+[robots.tianyi2_revo3.spawn]
+# table_1(实验台/天平区)在场景里的坐标和101/102是同一张桌子、同一批周边物体，
+# 直接复用101/102已验证过的推导结论，不重新计算。
+position = [1.446, 1.114, 0.0]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tianyi2_revo3.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整(两次+3cm抬高、跨任务同步等)因为
+# 这个缓存bug从未真正在真机上生效过。清空缓存后应用户要求改回这个已被真机
+# 验证过的最初姿态——103本身的缓存文件已被删除且找不回，这里沿用的是
+# 104/107/108/109缓存文件/回收站副本里直接读到的同一个共用值(单臂任务设计
+# 上从最早提交起就共用同一个right_arm，按此推断)。
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]

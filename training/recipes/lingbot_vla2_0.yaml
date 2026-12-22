@@ -1,0 +1,33 @@
+# Portable paper recipe for LingBot VLA2.0 (CVPR 2027); supply licensed upstream weights and dataset locally.
+model: lingbot_vla2_0
+backbone_vlm: Qwen3-VL-4B
+config_key: LingbotVLAV2Config
+profile: formal
+control_hz: 30
+demonstrations_per_task: 100
+observation: [camera_top, camera_wrist_left, camera_wrist_right, joint_positions, gripper_state]
+action: absolute_joint_positions
+embodiment_dof:
+  h2_revo2: 26
+  h3_revo3: 56
+image_color_channel:
+  default: rgb
+  stirrer_109: legacy_bgr
+training:
+  max_steps: 10000
+  micro_batch_size: 4
+  global_batch_size: 64
+  gradient_accumulation_steps: 4
+  optimizer: muon
+  learning_rate: 5.0e-5
+  lr_decay_style: constant
+  loss_type: L1_fm
+  chunk_size: 50
+  data_parallel_mode: fsdp2
+  use_moe: true
+  token_num_experts: 32
+  token_top_k: 4
+  seed: 1
+  save_steps: 2000
+dataset_root: ${LABIMUS_DATA_ROOT}
+checkpoint_root: ${LABIMUS_CKPT_ROOT}

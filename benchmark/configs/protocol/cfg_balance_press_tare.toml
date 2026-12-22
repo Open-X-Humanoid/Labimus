@@ -1,0 +1,17 @@
+[protocol]
+task_name = "balance_press_tare"
+experiment_type = "balance_atomic"
+description = "Press the balance tare button."
+
+[protocol.ordering]
+required_sequence = ["press_tare"]
+
+[[protocol.steps]]
+name = "press_tare"
+stage = "preparation"
+weight = 1.0
+check_method = "joint_state"
+action_type = "press"
+object_id = "tare_button"
+check_prim = "PrismaticJoint_Electronic_balance_middle"
+threshold = -0.00035

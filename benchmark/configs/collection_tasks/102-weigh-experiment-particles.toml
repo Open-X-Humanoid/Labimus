@@ -1,0 +1,131 @@
+[task]
+id = "102"
+name = "weigh-experiment-particles"
+description = "Grasp the reagent bottle, pick up the spoon, scoop solid particles into the weighing boat, put both back, and close the balance door."
+scene_catalog = "../../assets/usds/scenes_of_data_collection/102-weigh-experiment-particles.json"
+scene_feature = "particles"
+# default_subtasks 动作链:
+#   A = 抓取(单臂,抓取固体试剂瓶Bottle1)
+#   B = 工具拾取(单臂,拾取药匙)
+#   C = 药匙舀取(双臂,左手倾斜瓶身+右手药匙舀取抖落至称量舟)
+#   D = 放置&工具放置(单臂x2,放置试剂瓶和药匙)
+#   E = 天平关门(单臂)
+default_subtasks = ["A", "B", "C", "D", "E"]
+
+[xr_camera]
+position = [0.2, 0.0, 0.0]
+orientation_wxyz = [0.59623, 0.38015, -0.38015, -0.59623]
+near_plane = 0.03
+
+# 每个子任务锁哪条手臂(锁住的那侧连灵巧手一起冻在子任务起始位姿,主动臂再动也不影响
+# 仿真)。A 用左臂抓瓶举起倾斜,右臂锁死;B/C 右手拾药匙、舀取抖落,左臂必须保持 A 结束
+# 时的举瓶姿态所以锁左;D 左手放试剂瓶、右手放药匙,两边都要动所以不锁;E 右手关天平门,
+# 锁左。注意 A 的收尾位姿就是 B/C/E 全程的左臂位姿——A 一定要停在"瓶子举好、右手药匙
+# 够得着瓶口"的位置,重录 A 会自动清掉下游子任务的存档。
+[subtask_arm_lock]
+A = "right"
+B = "left"
+C = "left"
+D = "none"
+E = "left"
+
+[physics]
+backend = "physx"
+
+[particles]
+# 定量目标0.180g。注意数显算的是**当下在称量舟里的颗粒数**,不是场景里的总数,
+# 也不是 PhysX 刚体质量:
+#   显示克数 = 舟内颗粒数 x display_mass_kg x 1000 = 舟内颗粒数 x 0.006g
+#   physx_mass_kg 只进仿真/遥操作手感,不进数显。
+# (见 benchmark/collection/runtime_behaviors/balance_display.py 的 _compute_grams)。所以:
+#   count=200 是**瓶子里装多少**——2026-08-21按用户要求从30提到200,让瓶内看着
+#     真的装了固体试剂,而不是稀稀拉拉几颗。跟104改配方前的老值一样,那一版在
+#     200颗下跑过,帧率和撒布参数都是有先例的。
+#   舀30颗进称量舟 = 30 x 0.006g = 0.180g,正好命中定量目标。
+# 代价:0.180g 从"把瓶里的全倒进去就到了"变成了"得舀到恰好30颗",多一颗0.186、
+# 少一颗0.174。这是有意的——真实称量本来就有这个手感。要收紧误差得改
+# display_mass_kg 让单颗显示更轻,不是改count,也不是改 physx_mass_kg。
+# 数显上限9.9999g(5位数码管)远够用:就算200颗全进舟也只有1.2g。
+# 锚点是试剂瓶(Bottle1_body)而不是称量舟——终审发现最初设成称量舟是错的:
+# 称量舟一开机就已经在天平里,数显会在操作员做任何动作之前就直接显示满额
+# 定量目标,而"药匙舀取"这一步会变成没东西可舀。用户原文里的"天平数显实时
+# 变化"明确要求的是操作员往称量舟里舀颗粒的过程中数字往上涨,而不是从满额
+# 往下掉(那是104"移固入瓶"倒出称量舟的叙事,跟102正好相反)。锚回试剂瓶后
+# 颗粒物初始在瓶口正上方,操作员用药匙舀取抖落进称量舟的过程中才逐渐进入
+# 天平数显的AABB统计区,数字才会像用户描述的那样实时往上涨。
+# center是运行时锚点解析失败时的兜底值,取自102_0.json里Bottle1_body的
+# 真实世界坐标。
+enabled = true
+asset_path = "../../assets/usds/materials/rigid_particles/particle.usd"
+root_path = "/World/envs/env_0/generated_scene/particles_dynamic"
+count = 300
+center = [1.9414618015289307, 1.3889247179031372, 0.8999951481819153]
+anchor_asset = "Bottle1_body"
+anchor_mode = "world_bbox_top"
+anchor_offset = [0.0, 0.0, 0.0]
+anchor_required = true
+radius = 0.023
+z_range = [-0.005, 0.005]
+# physx_mass_kg = 0.018
+physx_mass_kg = 0.001
+display_mass_kg = 0.000006
+seed = 42
+
+[robots.tienkung3]
+enabled = true
+
+[robots.tienkung3.spawn]
+position = [-1.83, 0.0, 0.968]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tienkung3.initial_state]
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+[robots.tienkung3.lower_body]
+command_source = "constant"
+
+[robots.tianyi2]
+enabled = true
+
+[robots.tianyi2.spawn]
+position = [1.446, 1.114, 0]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tianyi2.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整因为这个缓存bug从未真正在真机上
+# 生效过。清空缓存后应用户要求改回这个已被真机验证过的最初姿态——102自己的
+# 缓存文件已被删除且找不回(102是后来才同步成共用姿态的，旧值本身没有证据)，
+# 这里按用户指示直接沿用101等任务缓存文件/回收站副本里读到的同一个
+# right_arm，left_arm按镜像规则(第2/3/5/7个关节符号取反,其余1/4/6不变)对称
+# 算出来。
+left_arm = [-0.0558955, 0.3749820, 0.3733825, -1.6420094, -0.9411685, -0.3904578, -0.4099391]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [-0.0558955, 0.3749820, 0.3733825, -1.6420094, -0.9411685, -0.3904578, -0.4099391, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]
+
+[robots.tianyi2_revo3]
+enabled = true
+
+[robots.tianyi2_revo3.spawn]
+position = [1.446, 1.114, 0]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tianyi2_revo3.initial_state]
+# 2026-08-20: 之前的*.tianyi.subtasks.json缓存文件把每个任务第一次真机启动时
+# 的姿态永久冻结了，后续TOML里所有增量调整因为这个缓存bug从未真正在真机上
+# 生效过。清空缓存后应用户要求改回这个已被真机验证过的最初姿态——102自己的
+# 缓存文件已被删除且找不回(102是后来才同步成共用姿态的，旧值本身没有证据)，
+# 这里按用户指示直接沿用101等任务缓存文件/回收站副本里读到的同一个
+# right_arm，left_arm按镜像规则(第2/3/5/7个关节符号取反,其余1/4/6不变)对称
+# 算出来。
+left_arm = [-0.0558955, 0.3749820, 0.3733825, -1.6420094, -0.9411685, -0.3904578, -0.4099391]
+right_arm = [-0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [-0.0558955, 0.3749820, 0.3733825, -1.6420094, -0.9411685, -0.3904578, -0.4099391, -0.0558955, -0.3749820, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]

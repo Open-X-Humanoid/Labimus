@@ -1,0 +1,23 @@
+[protocol]
+task_name = "balance_place_boat"
+experiment_type = "balance_atomic"
+description = "Place the weighing boat on the balance disk."
+
+[protocol.ordering]
+required_sequence = ["place_weigh_boat"]
+
+[[protocol.steps]]
+name = "place_weigh_boat"
+stage = "preparation"
+weight = 1.0
+check_method = "placed"
+# Require both hands clear and target containment continuously for 0.5 seconds.
+hold_seconds = 0.5
+release_clearance = 0.02
+action_type = "place"
+object_id = "weighing_pan"
+check_prim = "Weighingpan_1"
+target_prim = "Electronic_balance_weighing_2/E_body_1/E_part7_8"
+inside_tolerance = [0.012, 0.012, 0.005, 0.012, 0.012, 0.030]
+precision_threshold = 15.0
+precision_unit = "mm"

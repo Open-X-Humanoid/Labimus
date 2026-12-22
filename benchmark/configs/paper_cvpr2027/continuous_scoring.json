@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "protocol_id": "cvpr2027_submission_paper_frozen_continuous_v1",
+  "source": "CVPR 2027 final submission PDF and supplementary material",
+  "application": "post-processing score only; never overwrites runtime step_score or legacy runner behavior",
+  "formula": "SP_episode = sum(weight[stage] * stage_completed[stage])",
+  "aggregation": "compute each seed mean over its fixed episodes; report mean and sample SD across seeds",
+  "terminal_success": "all required stage indicators true and protocol terminal-state predicate passes",
+  "procedures": {
+    "01": {
+      "name": "Balance preparation and taring",
+      "weights": {"open_balance_door": 0.15, "place_weigh_boat": 0.30, "close_balance_door": 0.15, "press_tare": 0.25, "open_balance_door_2": 0.15}
+    },
+    "06": {
+      "name": "Pipetting",
+      "weights": {"grasp": 0.20, "aspirate": 0.30, "dispense": 0.30, "return": 0.20}
+    },
+    "08": {
+      "name": "Bimanual handover",
+      "weights": {"left_grasp": 0.3333333333333333, "handover": 0.3333333333333333, "right_place": 0.3333333333333333}
+    }
+  }
+}

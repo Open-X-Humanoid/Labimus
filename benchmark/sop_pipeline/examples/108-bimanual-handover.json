@@ -1,0 +1,9 @@
+{
+  "instruction": "双臂交接：左手抓取圆底烧瓶，在空中平稳交接给右手，右手将烧瓶放置到搅拌器。",
+  "model": "reference-fixture",
+  "operations": [
+    {"step_id": "step_1", "canonical_action": "grasp_flask_left", "source_text": "左手抓取圆底烧瓶", "prerequisites": []},
+    {"step_id": "step_2", "canonical_action": "handover_flask", "source_text": "在空中平稳交接给右手", "prerequisites": ["step_1"]},
+    {"step_id": "step_3", "canonical_action": "place_flask_right", "source_text": "右手将烧瓶放置到搅拌器", "prerequisites": ["step_2"]}
+  ]
+}

@@ -1,0 +1,56 @@
+[robot]
+id = "tienkung3"
+executor = "../../scripts/tienkung3_tiansuo_zmq_collect.py"
+environment = "tienkung3_locomanipulation"
+
+[connection]
+tiansuo_ip = "127.0.0.1"
+teleop_freq = 60
+
+[collection]
+save_path = "./outputs/tienkung3_collection"
+task_name = "tienkung3_tiansuo_locomanipulation"
+episode_length = 2000
+sim_id_prefix = "a"
+state_file = "~/.cache/xhumanoid/sim/tienkung3.toml"
+xrocs_req_port = 5558
+xrocs_timeout_ms = 1000
+raw_stride = 2
+aligned_stride = 4
+
+[runtime]
+if_cpu = 0
+headless = false
+visualizer = "kit"
+dry_run_no_xrocs = false
+skip_sync_check = false
+debug_tiansuo_action = false
+enable_pinocchio = false
+
+[lower_body]
+command_source = "constant"
+base_command = [0.0, 0.0, 0.0]
+
+[gamepad]
+dead_zone = 0.1
+vx_scale = 1.2
+vy_scale = 0.25
+yaw_scale = 0.6
+deadman_button = "RB"
+
+[navigation]
+target = [-0.83, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+position_tolerance = 0.1
+yaw_tolerance = 0.2
+linear_gain = 1.0
+angular_gain = 2.0
+linear_max = 1.0
+angular_max = 0.8
+angle_threshold = 0.2
+following_offset = 0.6
+heading_offset = 0.0
+occupancy_bounds = [-5.0, -5.0, 5.0, 5.0]
+occupancy_resolution = 0.05
+occupancy_buffer_meters = 0.15
+path_debug_image = "/tmp/tienkung3_navigation_path.png"
+min_command = 0.02

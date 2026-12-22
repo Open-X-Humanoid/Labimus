@@ -1,0 +1,20 @@
+[protocol]
+task_name = "place_flask_on_heater"
+experiment_type = "bimanual_handoff"
+description = "Place the round-bottom flask on the heating stirrer."
+
+[protocol.ordering]
+required_sequence = ["place_flask"]
+
+[[protocol.steps]]
+name = "place_flask"
+stage = "handoff"
+weight = 1.0
+check_method = "placed"
+# Require both hands clear and target containment continuously for 0.5 seconds.
+hold_seconds = 0.5
+release_clearance = 0.02
+action_type = "place"
+object_id = "round_bottom_flask"
+target_prim = "Heating_device_10/E_HeatingModule_282"
+inside_tolerance = [0.01, 0.01, 0.01, 0.01, 0.01, 0.095]

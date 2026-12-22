@@ -1,0 +1,22 @@
+mdl 1.7;
+using ::OmniPBR import OmniPBR;
+import ::math::*;
+import ::state::*;
+export material LabMaterial(
+ color base_color=color(0.1),
+ float roughness=0.5,
+ float metalness=0.0,
+ float grain=0.02,
+ int pattern=0
+) = let {
+ float3 p=state::transform_point(state::coordinate_internal,state::coordinate_world,state::position());
+ float fine=math::sin(math::dot(p,float3(1731.0,2377.0,1931.0)))*math::sin(math::dot(p,float3(2917.0,1297.0,3137.0)));
+ float broad=math::sin(math::dot(p,float3(113.0,179.0,137.0)))*math::sin(math::dot(p,float3(211.0,97.0,163.0)));
+ float brushed=math::sin(p.y*4100.0+0.12*math::sin(p.x*23.0))*math::sin(p.y*7231.0);
+ float variation=grain*(pattern==1 ? brushed : (0.75*fine+0.25*broad));
+} in OmniPBR(
+ diffuse_color_constant: base_color*(1.0+variation),
+ reflection_roughness_constant: math::clamp(roughness+variation,0.02,0.95),
+ metallic_constant: metalness,
+ specular_level: 0.5
+);

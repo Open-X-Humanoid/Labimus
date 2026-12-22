@@ -1,0 +1,69 @@
+[task]
+id = "105"
+name = "robot_movement_task"
+description = "Grasp the container from the workbench, carry it to the fume hood, and place it inside."
+scene_catalog = "../../assets/usds/scenes_of_data_collection/105-robot_movement_task.json"
+scene_feature = "rigid"
+# default_subtasks 动作链:
+#   A = 抓取(从操作台抓取容器)
+#   B = 转运(操作台至通风橱)
+#   C = 放置(放置容器至通风橱内)
+default_subtasks = ["A", "B", "C"]
+
+# 每个子任务锁哪条手臂(锁住那侧连灵巧手一起冻在子任务起始位姿;只作用于发给仿真、
+# 录进数据集的命令,不影响主动臂手感——见 benchmark/teleop/arm_lock.py)。
+# 105 全程右臂单臂作业(抓容器→转运→放进通风橱),左臂不参与,全部锁左。B 段的转运靠
+# 下半身导航,跟锁臂互不影响。
+[subtask_arm_lock]
+A = "left"
+B = "left"
+C = "left"
+
+[physics]
+backend = "physx"
+
+[robots.tienkung3]
+enabled = true
+
+[robots.tienkung3.spawn]
+# 2026-09-04改：原来复用204同款"房间中央"中性点，但105的子任务链是
+# A=抓取(从操作台) → B=转运(导航至通风橱) → C=放置，A本身就要求机器人已经在
+# 操作台前——从房间中央出发还得先导航到操作台才能抓取，但default_subtasks里
+# 从没有一个显式的"导航到操作台"步骤，说明原意就是A开始时机器人已在台前。
+# 改为直接复用101-104已验证过的操作台前站位坐标(同一张table_1，同一批周边
+# 物体)，跟navigation.keyboard_targets里的'a'完全一致——机器人一出生就能直接
+# 执行A，B段再从这里导航去'b'(通风橱)。
+position = [1.446, 1.114, 0.968]
+orientation_deg = [0.0, 0.0, 0.0]
+
+[robots.tienkung3.initial_state]
+left_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_arm = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+[robots.tienkung3.lower_body]
+command_source = "navigation"
+
+[robots.tienkung3.navigation]
+target = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+# 复用task3.yaml(204用的地图)被终审证伪——204解析到的是完全不同的场景族
+# (tianyi2/2026-714/scenes_funnel/115_*)，跟105真正用的arena/2026-930房间不是
+# 同一个物理场景，一度改用几乎全空的lab_rooom.yaml当占位。
+# 现在换成从105自己的真实场景数据直接生成的地图
+# (105-robot_movement_task_room.png/.yaml)：取10个变体里实验台/通风橱
+# 两组物体外包围盒的并集(10个变体几乎完全一致，很稳)，各加0.15m余量当作
+# 桌体轮廓栅格化而成，跟仓库里其他地图同规格(240x240, origin/resolution
+# 一致)。不是真正的SLAM建图，只是从已知真实物体坐标推导出的近似轮廓，但
+# 已经能正确挡住两张真实的桌子——比之前的空地图更贴近真实房间。
+occupancy_yaml = "../../assets/occupancy_map/105-robot_movement_task_room.yaml"
+
+[robots.tienkung3.navigation.keyboard_targets]
+# a: 实验台前站位，复用101-104已验证坐标；用新地图核验过仍有0.25m净空。
+a = [1.446, 1.114, 0.0, 0.0, 0.0, 0.0, 1.0]
+# b: 通风橱前站位——原来的[-0.02,-3.40]直接落在通风橱真实占地范围内(被终审
+# 发现)，先改到[-0.02,-2.65]，现在换真实地图后进一步调到[-0.02,-2.5]，
+# 离新栅格化出的通风橱障碍物北边缘净空0.37m，离最近的通风橱物体
+# (Iron_stand_11, 真实世界坐标取自105_0.json)约0.74m。
+b = [-0.02, -2.5, 0.0, 0.0, 0.0, 0.0, 1.0]

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "status": "published on Hugging Face and ModelScope",
+  "repository": "X-Humanoid/Labimus",
+  "assets": [
+    {
+      "path": "assets/labimus_assets.tar.gz",
+      "extract_to": "assets",
+      "bytes": 683726226,
+      "sha256": "fcb3a62cd912818750a17676d084a6036aaa0d8f7d609ba657b69c67068b40be",
+      "huggingface_uri": "https://huggingface.co/datasets/X-Humanoid/Labimus/resolve/main/assets/labimus_assets.tar.gz",
+      "modelscope_uri": "https://www.modelscope.cn/datasets/X-Humanoid/Labimus/resolve/master/assets/labimus_assets.tar.gz"
+    }
+  ]
+}

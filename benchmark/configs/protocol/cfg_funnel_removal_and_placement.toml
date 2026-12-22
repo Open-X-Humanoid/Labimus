@@ -1,0 +1,146 @@
+# Task 107 -- fix the round-bottom flask with one hand, remove the funnel
+# from its neck with the other, then place the funnel onto the iron stand
+# ("funnel rack").
+#
+# Steps execute strictly in the order they appear below. `preconditions` is
+# documentation, not enforcement -- step order is the real gate.
+#
+# Scene facts read directly from the real scene layout, not guessed:
+#   .../107-remove_and_place_the_funnel/107_0/107_0.json's `container` table ->
+#   table_2/items[1]/Flask_holder_and_Round_flask100ml_magnetic_powder_liquid_8
+#   (asset "cap_and_flask100ml_with_magnetic_power_liquid" -- the flask being
+#   held steady; note this combo asset's OWN name has no funnel in it, unlike
+#   103's target -- the funnel sitting in its neck at scene start is a
+#   separate rigid body) and table_2/items[6]/Triangular_funnel_13 (asset
+#   "model_triangular_funnel_0" -- the funnel being removed and relocated) and
+#   table_2/items[2]/Iron_stand_9 (asset "model_iron_stand_0" -- the funnel
+#   rack the task description names).
+#
+# fix_flask now uses check_methods._grasped_predicate (Tier 1, task-owner
+# directive 2026-09-04), but it is worth flagging what this does and does not
+# establish for a "hold this steady" step specifically: "固定圆底烧瓶" means
+# "hold this with one hand for the duration of steps B/C", a persistence
+# claim, but SopStepTracker only advances a step once its predicate reads
+# True at whichever tick it happens to be checked -- so this confirms "the
+# left hand is gripping the flask right now", not "...and kept gripping it
+# through remove_funnel/place_funnel_on_rack afterward". A real regression
+# (dropping the flask immediately after this step passes) would not be
+# caught by fix_flask itself, only indirectly if it physically disrupted
+# remove_funnel's own scene state.
+#
+# place_funnel_on_rack's target pose was re-derived from a GROUND-TRUTH scene
+# (2026-09-04, task-owner directive), replacing the reference-asset-offset
+# estimate below: 108's own start scene
+# (.../108-pass_flask_with_both_hands/108_0/108_0.json) shows the funnel
+# ("Triangular_funnel_12") already sitting on the SAME Iron_stand_9 instance
+# 107 uses -- confirmed identical pos=(-0.1286,-3.2321,0.808) and
+# orient=(0.7071,0,0,-0.7071) in both 107_0.json and 108_0.json, i.e. this is
+# the same fixed table_2 layout, not a different stand. That means 108's
+# start state IS 107's own end state, captured directly -- no reference-asset
+# translation needed. geometry_probe.py --query_container against b108000
+# (2026-09-04) gave the funnel's real resting world AABB:
+# min=(-0.1692,-3.2213,0.9080) max=(-0.0812,-3.1333,0.9900), size
+# 0.0879x0.0879x0.0820 m -- against E_rod_5's own live AABB (below,
+# unchanged): min=(-0.1497,-3.3101,0.9505) max=(-0.0974,-3.1505,0.9655).
+# Required slack to contain the real resting funnel AABB inside the rod's:
+# min-side (x,y,z) = (0.0195, -0.089 [already inside, no slack needed],
+# 0.0425); max-side (x,y,z) = (0.0162, 0.0172, 0.0245).
+# inside_tolerance = [0.03, 0.015, 0.05, 0.025, 0.025, 0.035]: each entry
+# covers its required minimum above with roughly a 1 cm placement-imprecision
+# buffer (y-min's buffer is generous since no slack was strictly required
+# there at all). This replaces the old
+# [0.05, 0.05, 0.05, 0.05, 0.05, 0.04] estimate, which was derived from
+# iron_stand_and_funnel.usd's LOCAL-frame funnel-vs-rod offset (a different,
+# generic reference asset, not this scene's own funnel) and got the Z
+# direction backwards relative to what the real resting pose above actually
+# needs (that estimate wanted more min-slack than max-slack; the real pose
+# needs the opposite: more max-slack, since the funnel's body hangs mostly
+# ABOVE the rod, not below it).
+# check_prim binds to E_rod_5 ("Iron_stand_9/E_rod_5" in the assembled scene
+# -- E_rod_5 is a TOP-LEVEL SIBLING of E_body_1 in model_iron_stand_0.usd's
+# own /root, NOT nested under it; an earlier draft of this comment wrote
+# "Iron_stand_9/E_body_1/E_rod_5", which does not exist on the real asset).
+# remove_funnel's check_method is now implemented (Tier 1 `grasped`, see that
+# step below), but this protocol is still not registered in eval_tasks.py, so
+# this has not been confirmed against a live *episode* -- the TARGET pose
+# itself is no longer a guess, though: it is read from a scene (108's start
+# state) that shows the task already done correctly, the same methodology
+# now used for 103 and 106.
+#
+# RE-VERIFIED 2026-09-04 after an upstream asset-library refresh: 107's own
+# target objects, Iron_stand_9 and Triangular_funnel_13 (and
+# Flask_holder_and_Round_flask100ml_magnetic_powder_liquid_8), all came
+# through with unchanged names/assets (only sub-cm position jitter from the
+# table layout regenerating). But the GROUND-TRUTH REFERENCE this tolerance
+# was derived from did change: 108's scene no longer has a standalone
+# "Triangular_funnel_12" resting on its own "Iron_stand_9" -- those two got
+# merged into a single new instance, "Iron_stand_and_funnel_9" (asset
+# "iron_stand_and_funnel"), so the funnel can no longer be probed as an
+# independent live body the way the original derivation did. Re-derived by
+# probing the merged asset's own two sub-prims directly instead
+# (geometry_probe.py against the new b108000,
+# Iron_stand_and_funnel_9/E_rod_5 and .../E_body_1/E_funnel_1): rod world AABB
+# min=(-0.1419,-3.3101,0.9505) max=(-0.0896,-3.1505,0.9655); funnel world AABB
+# min=(-0.1568,-3.2150,0.9106) max=(-0.0768,-3.1350,0.9926). Required slack to
+# contain the funnel inside the rod's box: min-side (x,y,z) =
+# (0.0148, 0 [already inside], 0.0399); max-side (x,y,z) =
+# (0.0129, 0.0155, 0.0271) -- all comfortably covered by the existing
+# [0.03, 0.015, 0.05, 0.025, 0.025, 0.035] below (smallest margin ~0.7-1 cm on
+# every entry), confirming the tolerance derived pre-refresh remains valid
+# against the post-refresh merged asset without changes.
+#
+# Weights: no paper-specified per-step split (task-owner directive,
+# 2026-09-04): fix_flask=0.15, remove_funnel=0.40, place_funnel_on_rack=0.45.
+# fix_flask (a hold with no real check signal, see above) gets the smallest
+# share; remove_funnel and place_funnel_on_rack are both genuine "point"
+# actions for a removal-AND-placement task, so they split most of the
+# weight, with placement (the finickier precision step) edging out removal.
+
+[protocol]
+task_name = "funnel_removal_and_placement"
+experiment_type = "apparatus_disassembly"
+description = "Fix the round-bottom flask with one hand, remove the funnel from its neck with the other, then place the funnel onto the funnel rack."
+
+[protocol.ordering]
+required_sequence = [
+    "fix_flask",
+    "remove_funnel",
+    "place_funnel_on_rack",
+]
+
+[[protocol.steps]]
+name = "fix_flask"
+stage = "disassembly"
+weight = 0.15
+# check_methods._grasped_predicate (Tier 1) -- see header comment above for
+# the "single-tick, not persistence" caveat specific to a "hold" step.
+# Per "固定圆底烧瓶（左，左手按住圆底烧瓶）" this is the LEFT hand. Bindings
+# needed at eval_tasks.py registration: {"robot_asset_name": "robot",
+# "hand_side": "left", "object_asset_name": "Flask_holder_and_Round_flask100ml_magnetic_powder_liquid_8"}.
+check_method = "grasped"
+action_type = "hold"
+object_id = "round_bottom_flask"
+
+[[protocol.steps]]
+name = "remove_funnel"
+stage = "disassembly"
+weight = 0.4
+# check_methods._grasped_predicate (Tier 1) -- the actual grasp-and-lift-out
+# action. Per "漏斗抓取&漏斗安放（右，...)" this is the RIGHT hand. Bindings:
+# {"robot_asset_name": "robot", "hand_side": "right", "object_asset_name":
+# "Triangular_funnel_13"}.
+check_method = "grasped"
+action_type = "grasp"
+object_id = "triangular_funnel"
+preconditions = ["fix_flask"]
+
+[[protocol.steps]]
+name = "place_funnel_on_rack"
+stage = "disassembly"
+weight = 0.45
+check_method = "inside"
+action_type = "place"
+object_id = "triangular_funnel"
+target_prim = "iron_stand_rod"
+inside_tolerance = [0.03, 0.015, 0.05, 0.025, 0.025, 0.035]
+preconditions = ["remove_funnel"]

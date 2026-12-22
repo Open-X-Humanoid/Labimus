@@ -1,0 +1,86 @@
+{
+  "101long": {
+    "arguments": {
+      "task": "101-electronic_balance_tare_task.json",
+      "hand": "h2",
+      "episode_length_s": 60,
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/101long_initial_joints.json",
+      "robot_init_position": [
+        "1.446",
+        "1.114",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "base_mode": "fixed",
+      "language_instruction": "Open the balance door, place the weighing pan inside, close the door, press tare, then reopen the door."
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "106long": {
+    "arguments": {
+      "task": "106-pipette_liquid_transfer_task.json",
+      "hand": "h3",
+      "episode_length_s": 60,
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/106_collection_initial_joints.json",
+      "robot_init_position": [
+        "-0.02",
+        "-2.57",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "-90"
+      ],
+      "base_mode": "fixed",
+      "language_instruction": "Grasp the pipette gun, aspirate a metered dose from the reagent bottle, dispense it into the flask through the funnel, then place the pipette back on its stand."
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  },
+  "108long": {
+    "arguments": {
+      "task": "108-pass_flask_with_both_hands.json",
+      "hand": "h2",
+      "episode_length_s": 60,
+      "initial_robot_state_json": "benchmark/assets/robot_initial_states/108long_initial_joints.json",
+      "robot_init_position": [
+        "-0.02",
+        "-2.57",
+        "0"
+      ],
+      "robot_init_orientation": [
+        "0",
+        "0",
+        "-90"
+      ],
+      "base_mode": "fixed",
+      "language_instruction": "Grasp the round-bottom flask with the left hand, hand it off to the right hand in mid-air, then place it down."
+    },
+    "execution_horizons": {
+      "act": 100,
+      "dp": 8,
+      "gr00t": 16,
+      "pi05": 50,
+      "lingbot": 8,
+      "fastwam": 16
+    }
+  }
+}

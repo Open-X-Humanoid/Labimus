@@ -1,0 +1,11 @@
+{
+  "instruction": "天平准备：天平开门，抓取并将称量舟放入天平中心，天平关门，天平去皮，再次打开天平门。",
+  "model": "reference-fixture",
+  "operations": [
+    {"step_id": "step_1", "canonical_action": "balance_open", "source_text": "天平开门", "prerequisites": []},
+    {"step_id": "step_2", "canonical_action": "place_weighing_boat", "source_text": "抓取并将称量舟放入天平中心", "prerequisites": ["step_1"]},
+    {"step_id": "step_3", "canonical_action": "balance_close", "source_text": "天平关门", "prerequisites": ["step_2"]},
+    {"step_id": "step_4", "canonical_action": "balance_tare", "source_text": "天平去皮", "prerequisites": ["step_3"]},
+    {"step_id": "step_5", "canonical_action": "balance_reopen", "source_text": "再次打开天平门", "prerequisites": ["step_4"]}
+  ]
+}

@@ -1,0 +1,91 @@
+[task]
+id = "111"
+name = "workbench-cleaning"
+description = "Wipe the workbench with a free deformable cloth using the existing homologous teleoperation workflow."
+scene_catalog = "../../assets/usds/scenes_of_data_collection/111-workbench-cleaning.json"
+scene_feature = "cloth"
+scene_overrides = "../scene_overrides/111-water-variants.toml"
+# default_subtasks 动作链:
+#   A = 锁右臂，左手将 cap 从近侧移至原位置 (-0.0036948, -3.2980619, 0.808)
+#   B = 锁左臂，右手抓持抹布并擦拭试验台
+default_subtasks = ["A", "B"]
+
+[subtask_arm_lock]
+A = "right"
+B = "left"
+
+[physics]
+backend = "physx"
+
+[cloth]
+enabled = true
+model = "volume" # Only the green tetrahedral towel is supported.
+asset_variant = "green"
+green_volume_asset_path = "../../assets/usds/deformables/task111_green_towel/green_towel_volume_v2.usdc"
+enable_speculative_ccd = true
+# 109_0 fume-hood worktop; inside the raised front lip.
+position = [-0.29, -3.04, 0.8075]
+size = [0.20, 0.20]
+# Authored mesh resolution is controlled by build_task111_green_towel_usd.py.
+mass_kg = 0.06
+thickness_m = 0.004 # Nominal contact thickness; also controls Z scale, not the authored towel height.
+youngs_modulus = 5.0e5 # Volume model only (homogenized padded continuum).
+elasticity_damping = 0.03 # 消耗形变产生的振动能量，影响褶皱恢复和弹性响应提前生成接触的距离，不是吸附距离
+linear_damping = 2.0
+dynamic_friction = 0.25 # 毛巾动摩擦系数
+hand_friction = 0.2 #灵巧手摩擦力 Task-local override; robot USD is not edited. 
+volume_solver_iterations = 96
+physics_substeps = 2 # 240-Hz physics, original 120-Hz environment/control interval.
+
+# Active green volume parameters (preserve user tuning).
+[cloth.green_volume_overrides]
+youngs_modulus = 1.0e5 #  杨氏模量  compression/shear support; old volume baseline is 0.5 MPa.
+volume_poissons_ratio = 0.45 # Resist local collapse under finger contact.
+volume_solver_iterations = 192
+contact_offset_m = 0.003 # Original cloth rest offset stays 1.2 mm.
+
+#视觉网格擦除方式 Visual absorption model, independent of towel physics. World XY rectangle.
+[cloth.liquid]
+enabled = true
+center = [-0.10, -3.035]
+size = [0.18, 0.12]
+table_height = 0.8075
+cell_size = 0.004
+wipe_size = [0.16, 0.1197502166] # full undeformed green towel XY dimensions
+contact_tolerance = 0.012
+absorption_rate = 120.0 # 擦除速率normalized liquid per second of rectangle coverage
+max_sweep_distance = 0.5 # 擦除的高度容差 reject teleports across frames 
+[xr_camera]
+position = [0.2, 0.0, 0.0]
+orientation_wxyz = [0.59623, 0.38015, -0.38015, -0.59623]
+near_plane = 0.03
+
+[robots.tianyi2]
+enabled = true
+
+[robots.tianyi2.spawn]
+position = [-0.02, -2.57, 0.0]
+orientation_deg = [0.0, 0.0, -90.0]
+
+[robots.tianyi2.initial_state]
+# Match the mirrored raised-arm posture used by tasks 107/108.
+left_arm = [-0.0558955, 0.3749820, 0.3733825, -1.6420094, -0.9411685, -0.3904578, -0.4099391]
+right_arm = [-0.0558955, -0.374982, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [-0.0558955, 0.3749820, 0.3733825, -1.6420094, -0.9411685, -0.3904578, -0.4099391, -0.0558955, -0.374982, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]
+
+[robots.tianyi2_revo3]
+enabled = true
+
+[robots.tianyi2_revo3.spawn]
+position = [-0.02, -2.57, 0.0]
+orientation_deg = [0.0, 0.0, -90.0]
+
+[robots.tianyi2_revo3.initial_state]
+# Match the mirrored raised-arm posture used by tasks 107/108.
+left_arm = [-0.0558955, 0.3749820, 0.3733825, -1.6420094, -0.9411685, -0.3904578, -0.4099391]
+right_arm = [-0.0558955, -0.374982, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391]
+left_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+right_hand = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+tiansuo_robot_pos = [-0.0558955, 0.3749820, 0.3733825, -1.6420094, -0.9411685, -0.3904578, -0.4099391, -0.0558955, -0.374982, -0.3733825, -1.6420094, 0.9411685, -0.3904578, 0.4099391, 0.0]

@@ -1,0 +1,87 @@
+[protocol]
+task_name = "solid_weighing_nacl"
+experiment_type = "solid_weighing_closed"
+
+[protocol.ordering]
+required_sequence = ["open_balance_door", "place_weigh_boat", "close_balance_door", "press_tare", "open_balance_door_2", "pickup_spatula", "weigh_salt"]
+
+[[protocol.steps]]
+name = "open_balance_door"
+stage = "preparation"
+weight = 0.1
+check_method = "joint_state"
+action_type = "open_door"
+object_id = "electronic_balance_door_right"
+check_prim = "/generated_scene/grabable_items/Electronic_balance_1/E_door3_131/PrismaticJoint_Electronic_balance_right"
+threshold = 0.11
+
+[[protocol.steps]]
+name = "place_weigh_boat"
+stage = "preparation"
+weight = 0.15
+check_method = "inside"
+action_type = "place"
+object_id = "weighing_pan"
+check_prim = "/generated_scene/grabable_items/Weighingpan_2"
+target_prim = "/generated_scene/grabable_items/Electronic_balance_1"
+inside_tolerance = [-0.129, -0.0611, -0.07, -0.1877, -0.0611, -0.2]
+precision_threshold = 25.0
+precision_unit = "mm"
+preconditions = ["open_balance_door"]
+
+[[protocol.steps]]
+name = "close_balance_door"
+stage = "preparation"
+weight = 0.1
+check_method = "joint_state"
+action_type = "close_door"
+object_id = "electronic_balance_door_right"
+check_prim = "/generated_scene/grabable_items/Electronic_balance_1/E_door3_131/PrismaticJoint_Electronic_balance_right"
+threshold = -0.12
+preconditions = ["place_weigh_boat"]
+
+[[protocol.steps]]
+name = "press_tare"
+stage = "preparation"
+weight = 0.10
+check_method = "joint_state"
+action_type = "press"
+object_id = "tare_button"
+check_prim = "/generated_scene/grabable_items/Electronic_balance_1/E_button_133/PrismaticJoint_Electronic_balance_middle"
+threshold = -0.00065
+preconditions = ["close_balance_door"]
+
+[[protocol.steps]]
+name = "open_balance_door_2"
+stage = "preparation"
+weight = 0.1
+check_method = "joint_state"
+action_type = "open_door"
+object_id = "electronic_balance_door_right"
+check_prim = "/generated_scene/grabable_items/Electronic_balance_1/E_door3_131/PrismaticJoint_Electronic_balance_right"
+threshold = 0.11
+preconditions = ["press_tare"]
+
+[[protocol.steps]]
+name = "pickup_spatula"
+stage = "weighing"
+weight = 0.10
+check_method = "grasp"
+action_type = "pickup"
+object_id = "spatula"
+check_prim = "/generated_scene/grabable_items/Spatula_1"
+preconditions = ["open_balance_door_2"]
+
+[[protocol.steps]]
+name = "weigh_salt"
+stage = "weighing"
+weight = 0.35
+check_method = "weighed"
+action_type = "weigh"
+object_id = "weigh_boat"
+check_prim = "/generated_scene/grabable_items/Weighingpan_2"
+target_mass = 0.85
+tolerance = 0.001
+precision_threshold = 0.001
+precision_unit = "g"
+preconditions = ["pickup_spatula"]

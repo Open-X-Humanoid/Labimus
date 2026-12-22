@@ -1,0 +1,31 @@
+# Portable paper recipe for pi0.5 (CVPR 2027); supply licensed upstream weights and dataset locally.
+model: pi0_5
+base_model: pi0.5-base
+profile: formal
+tuning_mode: dual_lora
+precision: native_bf16
+control_hz: 30
+demonstrations_per_task: 100
+observation: [camera_top, camera_wrist_left, camera_wrist_right, joint_positions, gripper_state]
+action: absolute_joint_positions
+embodiment_dof:
+  h2_revo2: 26
+  h3_revo3: 56
+image_color_channel:
+  default: rgb
+  stirrer_109: legacy_bgr
+training:
+  steps: 30000
+  batch_size: 32
+  num_workers: 8
+  seed: 1
+  learning_rate: 5.0e-5
+  end_learning_rate: 5.0e-5
+  warmup_steps: 10000
+  decay_steps: 1000000
+  weight_decay: 1.0e-10
+  gradient_clip: 1.0
+  save_steps: 5000
+  log_steps: 100
+dataset_root: ${LABIMUS_DATA_ROOT}
+checkpoint_root: ${LABIMUS_CKPT_ROOT}

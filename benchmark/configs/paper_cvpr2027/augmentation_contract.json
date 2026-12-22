@@ -1,0 +1,11 @@
+{
+  "paper_protocol": "Pipette return: H100, H100+G100, H100+GV100; layout retarget+IK+sim replay filtering; material variant rendering; appearance robustness on pipette grasping",
+  "reported_results": {
+    "H100": "8/50 (16%)",
+    "H100+G100": "10/50 (20%)",
+    "H100+GV100": "18/50 (36%)",
+    "appearance_default": "42.00%",
+    "appearance_lighting_plus_material": "33.33%"
+  },
+  "implementation_status": "paper canonical contract only; matching end-to-end implementation and exact dataset/seed manifests not verified"
+}

@@ -1,0 +1,30 @@
+# Portable paper recipe for Fast-WAM (CVPR 2027); supply licensed upstream weights and dataset locally.
+model: fast_wam
+base_model: Wan-AI/Wan2.2-TI2V-5B
+profile: formal
+mixed_precision: bf16
+control_hz: 30
+demonstrations_per_task: 100
+observation: [camera_top, camera_wrist_left, camera_wrist_right, joint_positions, gripper_state]
+action: absolute_joint_positions
+embodiment_dof:
+  h2_revo2: 26
+  h3_revo3: 56
+image_color_channel:
+  default: rgb
+  stirrer_109: legacy_bgr
+training:
+  max_steps: 30000
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  num_workers: 4
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  eval_num_inference_steps: 10
+  seed: 1
+  save_every: 5000
+  log_every: 10
+dataset_root: ${LABIMUS_DATA_ROOT}
+checkpoint_root: ${LABIMUS_CKPT_ROOT}

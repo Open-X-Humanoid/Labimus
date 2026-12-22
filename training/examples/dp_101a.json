@@ -1,0 +1,22 @@
+{
+  "dataset": {
+    "repo_id": "labimus/101_A"
+  },
+  "policy": {
+    "type": "diffusion",
+    "device": "cpu",
+    "use_amp": false,
+    "push_to_hub": false,
+    "crop_shape": null,
+    "crop_is_random": false
+  },
+  "steps": 1,
+  "batch_size": 1,
+  "num_workers": 0,
+  "save_freq": 1,
+  "log_freq": 1,
+  "eval_freq": 0,
+  "wandb": {
+    "enable": false
+  }
+}
